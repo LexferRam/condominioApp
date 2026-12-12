@@ -1,0 +1,26 @@
+{
+  "name": "condominio-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "seed": "node src/scripts/seed.js"
+  },
+  "dependencies": {
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@mui/material": "^6.4.8",
+    "@mui/icons-material": "^6.4.8",
+    "@mui/material-nextjs": "^6.4.8",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "mongoose": "^8.13.2",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.0.10",
+    "dayjs": "^1.11.13"
+  }
+}

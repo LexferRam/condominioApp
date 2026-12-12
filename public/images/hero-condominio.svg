@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="hsky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="55%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="hsea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="320" fill="url(#hsky)"/>
+  <rect y="185" width="800" height="55" fill="url(#hsea)" opacity="0.65"/>
+  <rect y="235" width="800" height="85" fill="#F1F5F9"/>
+  <rect x="190" y="248" width="240" height="62" rx="8" fill="#0EA5E9"/>
+  <path d="M210 272 Q250 264 290 272 T370 272 T415 272" stroke="#E0F2FE" stroke-width="2.5" fill="none" opacity="0.7"/>
+  <!-- Pergola -->
+  <rect x="330" y="135" width="135" height="10" fill="#78350F"/>
+  <rect x="342" y="145" width="8" height="90" fill="#92400E"/>
+  <rect x="445" y="145" width="8" height="90" fill="#92400E"/>
+  <!-- Building -->
+  <rect x="520" y="65" width="260" height="170" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="545" y="95" width="75" height="65" rx="3" fill="#BAE6FD"/>
+  <rect x="640" y="95" width="95" height="105" rx="3" fill="#0F172A" opacity="0.1"/>
+  <!-- Palm leaves -->
+  <path d="M740 235 Q720 120 755 60" stroke="#78350F" stroke-width="10" fill="none"/>
+  <path d="M755 60 Q700 35 660 75 Q710 75 755 60 Z" fill="#16A34A"/>
+  <path d="M755 60 Q790 20 800 65 Q775 70 755 60 Z" fill="#22C55E"/>
+  <path d="M755 60 Q690 80 675 115 Q720 95 755 60 Z" fill="#15803D"/>
+</svg>

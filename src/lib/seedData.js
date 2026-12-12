@@ -1,0 +1,157 @@
+import bcrypt from 'bcryptjs';
+import connectDB from '@/lib/mongodb';
+import Condominio from '@/models/Condominio';
+import Rol from '@/models/Rol';
+import Usuario from '@/models/Usuario';
+import Espacio from '@/models/Espacio';
+import Reservacion from '@/models/Reservacion';
+
+let seedPromise = null;
+
+export async function ensureBaseData() {
+  if (seedPromise) return seedPromise;
+
+  seedPromise = (async () => {
+    await connectDB();
+
+    // 1. Condominio base
+    let condominio = await Condominio.findOne({ rif: 'J-40123456-0' });
+    if (!condominio) {
+      condominio = await Condominio.create({
+        nombre: 'Condominio Residencial Mediterranée Aquasal',
+        rif: 'J-40123456-0',
+        direccion: 'Av. Costanera Sur, Sector Aquasal, Higuerote',
+        moneda_base: 'USD',
+        moneda_secundaria: 'VES',
+        dia_corte: 1,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    }
+
+    // 2. Roles base
+    const rolesNombres = ['ADMINISTRADOR', 'PROPIETARIO', 'JUNTA_CONDOMINIO'];
+    const rolesMap = {};
+    for (const nombre of rolesNombres) {
+      let rol = await Rol.findOne({ nombre });
+      if (!rol) {
+        rol = await Rol.create({ nombre, estatus: 'ACTIVO' });
+      }
+      rolesMap[nombre] = rol;
+    }
+
+    // 3. Usuario Administrador base
+    let admin = await Usuario.findOne({ email: 'admin@condominio.com' });
+    if (!admin) {
+      const hashedPassword = await bcrypt.hash('Admin123*', 10);
+      admin = await Usuario.create({
+        id_condominio: condominio._id,
+        nombres: 'Reinaldo',
+        apellidos: 'Requena',
+        email: 'admin@condominio.com',
+        telefono: '+58 412-5550199',
+        password: hashedPassword,
+        id_rol: rolesMap['ADMINISTRADOR']._id,
+        estatus: 'ACTIVO',
+        cambio_pass: false,
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    }
+
+    // 4. Espacios base (según prototipo)
+    const espaciosCount = await Espacio.countDocuments({ id_condominio: condominio._id });
+    let espaciosCreados = [];
+    if (espaciosCount === 0) {
+      espaciosCreados = await Espacio.insertMany([
+        {
+          id_condominio: condominio._id,
+          nombre: 'Piscina',
+          subtitulo: 'Área recreativa',
+          descripcion:
+            'Piscina principal con vista al mar, zona de tumbonas y pérgola de descanso. Ideal para disfrutar en familia por bloques de horario.',
+          imagen_url: '/images/piscina.svg',
+          icono: 'pool',
+          modalidad_reserva: 'POR_HORAS',
+          hora_apertura: '08:00',
+          hora_cierre: '20:00',
+          capacidad_maxima: 25,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          id_condominio: condominio._id,
+          nombre: 'Salón social',
+          subtitulo: 'Eventos y reuniones',
+          descripcion:
+            'Amplio salón climatizado con mobiliario, terraza y área de cocina para celebraciones privadas y eventos del condominio.',
+          imagen_url: '/images/salon-social.svg',
+          icono: 'salon',
+          modalidad_reserva: 'DIA_COMPLETO',
+          hora_apertura: '09:00',
+          hora_cierre: '23:00',
+          capacidad_maxima: 60,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          id_condominio: condominio._id,
+          nombre: 'Parrillera',
+          subtitulo: 'Recreación al aire libre',
+          descripcion:
+            'Área de parrillera techada con mesón de piedra, lavaplatos y mesas exteriores para compartir al aire libre.',
+          imagen_url: '/images/parrillera.svg',
+          icono: 'grill',
+          modalidad_reserva: 'POR_HORAS',
+          hora_apertura: '10:00',
+          hora_cierre: '22:00',
+          capacidad_maxima: 18,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+      ]);
+    } else {
+      espaciosCreados = await Espacio.find({ id_condominio: condominio._id });
+    }
+
+    // 5. Reserva de ejemplo para que el calendario muestre actividad inicial
+    const reservasCount = await Reservacion.countDocuments({ id_condominio: condominio._id });
+    if (reservasCount === 0 && espaciosCreados.length > 0) {
+      const salon = espaciosCreados.find((e) => e.nombre === 'Salón social') || espaciosCreados[0];
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dd = String(Math.min(hoy.getDate() + 2, 28)).padStart(2, '0');
+      const fechaDemo = `${yyyy}-${mm}-${dd}`;
+
+      await Reservacion.create({
+        codigo_reserva: `RES-${yyyy}${mm}-0001`,
+        id_condominio: condominio._id,
+        id_espacio: salon._id,
+        id_usuario: admin._id,
+        fecha_reserva: fechaDemo,
+        modalidad: salon.modalidad_reserva,
+        hora_inicio: salon.modalidad_reserva === 'POR_HORAS' ? '14:00' : null,
+        hora_fin: salon.modalidad_reserva === 'POR_HORAS' ? '17:00' : null,
+        cantidad_invitados: 15,
+        observaciones: 'Reunión de bienvenida residencial (Reserva inicial de ejemplo)',
+        estatus: 'CONFIRMADA',
+        creado_por: admin.email,
+        actualizado_por: admin.email,
+      });
+    }
+
+    return { condominio, admin, espaciosCount: espaciosCreados.length };
+  })();
+
+  try {
+    return await seedPromise;
+  } catch (err) {
+    seedPromise = null;
+    throw err;
+  }
+}
