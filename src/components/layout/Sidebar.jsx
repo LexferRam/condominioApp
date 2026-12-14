@@ -11,7 +11,6 @@ import {
   ListItemText,
   Collapse,
   Divider,
-  Typography,
   Drawer,
 } from '@mui/material';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
@@ -26,10 +25,12 @@ import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
-import WavesIcon from '@mui/icons-material/Waves';
 import { useAuth } from '@/context/AuthContext';
 
 export const DRAWER_WIDTH = 250;
+
+const LOGO_SRC = encodeURI('/images/Logo Mediterráneo Aquasal en Azul y Gris.png');
+const WAVE_SRC = '/images/olas-turquesa.png';
 
 function SidebarContent({ onNavigate }) {
   const pathname = usePathname();
@@ -70,26 +71,58 @@ function SidebarContent({ onNavigate }) {
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: 'linear-gradient(180deg, #075785 0%, #053E61 100%)',
+        position: 'relative',
+        overflow: 'hidden',
+        background: 'linear-gradient(180deg, #08628F 0%, #064E78 48%, #043554 100%)',
         color: '#FFFFFF',
-        px: 2,
-        py: 3,
       }}
     >
-      <Box sx={{ textAlign: 'center', mb: 2.5 }}>
-        <WavesIcon sx={{ fontSize: 30, color: '#7DD3FC', mb: 0.5 }} />
-        <Typography variant="h6" sx={{ fontWeight: 600, color: '#FFFFFF', lineHeight: 1.1 }}>
-          mediterranée
-        </Typography>
-        <Typography variant="caption" sx={{ color: '#BAE6FD', fontStyle: 'italic', letterSpacing: '0.08em' }}>
-          aquasal
-        </Typography>
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          px: 2,
+          pt: 2.75,
+          pb: 1,
+          '&::-webkit-scrollbar': { width: 4 },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: 'rgba(255,255,255,0.28)',
+            borderRadius: 99,
+          },
+        }}
+      >
+      <Box sx={{ textAlign: 'center', mb: 2.25, px: 0.5 }}>
+        <Box
+          component="img"
+          src={LOGO_SRC}
+          alt="Méditerranée Aquasal"
+          sx={{
+            width: '100%',
+            maxWidth: 198,
+            height: 'auto',
+            display: 'block',
+            mx: 'auto',
+            filter: 'brightness(0) invert(1)',
+            userSelect: 'none',
+          }}
+        />
       </Box>
 
-      <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', mb: 2.5 }} />
+      <Box
+        sx={{
+          height: '1px',
+          mx: 1,
+          mb: 2.25,
+          bgcolor: 'rgba(255,255,255,0.55)',
+        }}
+      />
 
-
-      <List component="nav" sx={{ flexGrow: 1, px: 0.5 }}>
+      <List component="nav" sx={{ px: 0.5 }}>
         <ListItemButton
           component={Link}
           href="/dashboard"
@@ -258,24 +291,42 @@ function SidebarContent({ onNavigate }) {
           </>
         )}
       </List>
+      </Box>
 
-      <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', my: 2 }} />
+      <Box sx={{ flexShrink: 0, px: 2, pt: 0.5, pb: 1.25 }}>
+        <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', mb: 1 }} />
 
-      <List sx={{ px: 0.5 }}>
-        <ListItemButton component={Link} href="/dashboard/reservaciones/reservar" onClick={onNavigate} sx={defaultItemStyle}>
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <HelpOutlineOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Ayuda" primaryTypographyProps={{ fontSize: '0.9rem' }} />
-        </ListItemButton>
+        <List sx={{ px: 0.5, py: 0 }}>
+          <ListItemButton component={Link} href="/dashboard/reservaciones/reservar" onClick={onNavigate} sx={defaultItemStyle}>
+            <ListItemIcon sx={{ minWidth: 38 }}>
+              <HelpOutlineOutlinedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Ayuda" primaryTypographyProps={{ fontSize: '0.9rem' }} />
+          </ListItemButton>
 
-        <ListItemButton onClick={logout} sx={defaultItemStyle}>
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <LogoutOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Cerrar sesión" primaryTypographyProps={{ fontSize: '0.9rem' }} />
-        </ListItemButton>
-      </List>
+          <ListItemButton onClick={logout} sx={{ ...defaultItemStyle, mb: 0 }}>
+            <ListItemIcon sx={{ minWidth: 38 }}>
+              <LogoutOutlinedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Cerrar sesión" primaryTypographyProps={{ fontSize: '0.9rem' }} />
+          </ListItemButton>
+        </List>
+      </Box>
+
+      <Box
+        aria-hidden
+        sx={{
+          height: 168,
+          flexShrink: 0,
+          backgroundImage: `url("${WAVE_SRC}")`,
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center bottom',
+          backgroundSize: 'cover',
+          pointerEvents: 'none',
+          maskImage: 'linear-gradient(to bottom, transparent 0%, transparent 8%, #000 36%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 8%, #000 36%)',
+        }}
+      />
     </Box>
   );
 }
@@ -290,7 +341,13 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' },
+          '& .MuiDrawer-paper': {
+            boxSizing: 'border-box',
+            width: DRAWER_WIDTH,
+            border: 'none',
+            overflow: 'hidden',
+            bgcolor: '#043554',
+          },
         }}
       >
         <SidebarContent onNavigate={onMobileClose} />
@@ -301,7 +358,13 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
         open
         sx={{
           display: { xs: 'none', md: 'block' },
-          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, border: 'none' },
+          '& .MuiDrawer-paper': {
+            boxSizing: 'border-box',
+            width: DRAWER_WIDTH,
+            border: 'none',
+            overflow: 'hidden',
+            bgcolor: '#043554',
+          },
         }}
       >
         <SidebarContent />
