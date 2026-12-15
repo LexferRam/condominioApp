@@ -58,7 +58,8 @@ export default function DashboardHomePage() {
         src={HERO_BACKGROUND}
         alt=""
         sx={{
-          display: { xs: 'none', md: 'block' },
+          display: 'none',
+          '@media (min-width: 768px)': { display: 'block' },
           position: 'absolute',
           inset: 0,
           width: '100%',
