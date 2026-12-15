@@ -2,16 +2,18 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Box, Typography, Button, Paper, Divider, Snackbar, Alert } from '@mui/material';
+import { Box, Typography, Button, Paper, Snackbar, Alert } from '@mui/material';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
-import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
+import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
 import { useAuth } from '@/context/AuthContext';
 
 dayjs.locale('es');
+
+const HERO_BACKGROUND = `/images/${encodeURIComponent('Fondo moderno de resort con piscina encurvada.png')}`;
 
 export default function DashboardHomePage() {
   const { user } = useAuth();
@@ -41,54 +43,42 @@ export default function DashboardHomePage() {
     <Box
       sx={{
         position: 'relative',
-        minHeight: { xs: 'calc(100vh - 110px)', md: 'calc(100vh - 125px)' },
-        borderRadius: 4,
         overflow: 'hidden',
         bgcolor: '#FFFFFF',
-        border: '1px solid #EEF2F6',
+        flex: 1,
+        width: '100%',
+        mt: { md: '-68px' },
+        minHeight: { xs: 'calc(100vh - 68px)', md: '100vh' },
         display: 'flex',
         alignItems: 'center',
       }}
     >
       <Box
-        sx={{
-          position: 'absolute',
-          top: -120,
-          right: -80,
-          width: { xs: 320, md: 680 },
-          height: { xs: 320, md: 680 },
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(186,230,253,0.45) 0%, rgba(224,242,254,0.12) 70%, transparent 100%)',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }}
-      />
-
-      <Box
+        component="img"
+        src={HERO_BACKGROUND}
+        alt=""
         sx={{
           display: { xs: 'none', md: 'block' },
           position: 'absolute',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: { md: '52%', lg: '56%' },
-          backgroundImage: 'url(/images/hero-villa.svg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center right',
-          borderTopLeftRadius: '420px',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center top',
           pointerEvents: 'none',
-          zIndex: 0,
+          userSelect: 'none',
         }}
       />
 
       <Box
         sx={{
           position: 'relative',
-          zIndex: 1,
+          zIndex: 2,
           width: '100%',
           maxWidth: { xs: '100%', md: 580 },
           px: { xs: 3, sm: 5, md: 6 },
-          py: { xs: 4, md: 6 },
+          pt: { xs: 4, md: '96px' },
+          pb: { xs: 4, md: 4 },
         }}
       >
         <Typography
@@ -118,7 +108,7 @@ export default function DashboardHomePage() {
             setInfoToast({ open: true, message: 'Módulo de estado de cuenta y pagos disponible próximamente.' })
           }
           sx={{
-            bgcolor: '#EDF5FA',
+            bgcolor: '#E7F3FA',
             borderRadius: '20px',
             p: { xs: 2.5, sm: 3.2 },
             maxWidth: 380,
@@ -181,10 +171,7 @@ export default function DashboardHomePage() {
           Pagar cuota
         </Button>
 
-        <Divider sx={{ my: 4, maxWidth: 460, borderColor: '#E2E8F0' }} />
-
-        {/* Acciones rápidas inferiores */}
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, mt: 4.5 }}>
           <Button
             component={Link}
             href="/dashboard/reservaciones/reservar"
@@ -207,7 +194,7 @@ export default function DashboardHomePage() {
             endIcon={<ArrowForwardIcon sx={{ color: 'primary.main' }} />}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
-              <BuildOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
+              <HandymanOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
               <Typography variant="body2" fontWeight={600} color="text.primary">
                 Reportar incidencia
               </Typography>
