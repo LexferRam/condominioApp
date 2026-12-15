@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Box } from '@mui/material';
-import Sidebar, { DRAWER_WIDTH } from './Sidebar';
+import Sidebar, { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
 import Topbar from './Topbar';
 
 export default function DashboardLayout({ children }) {
@@ -19,7 +19,8 @@ export default function DashboardLayout({ children }) {
           flexGrow: 1,
           display: 'flex',
           flexDirection: 'column',
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          width: '100%',
+          [PERMANENT_NAV_QUERY]: { width: `calc(100% - ${DRAWER_WIDTH}px)` },
           minWidth: 0,
           bgcolor: isHome ? '#FFFFFF' : 'background.default',
         }}

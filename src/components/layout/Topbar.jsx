@@ -20,7 +20,7 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useAuth } from '@/context/AuthContext';
-import { DRAWER_WIDTH } from './Sidebar';
+import { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
 
 export default function Topbar({ onMenuClick }) {
   const { user, logout } = useAuth();
@@ -37,8 +37,12 @@ export default function Topbar({ onMenuClick }) {
       position="sticky"
       elevation={0}
       sx={{
-        width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-        ml: { md: `${DRAWER_WIDTH}px` },
+        width: '100%',
+        ml: 0,
+        [PERMANENT_NAV_QUERY]: {
+          width: `calc(100% - ${DRAWER_WIDTH}px)`,
+          ml: `${DRAWER_WIDTH}px`,
+        },
         bgcolor: isHome ? 'transparent' : '#FFFFFF',
         backgroundImage: 'none',
         borderBottom: 'none',
@@ -51,7 +55,7 @@ export default function Topbar({ onMenuClick }) {
             color="inherit"
             edge="start"
             onClick={onMenuClick}
-            sx={{ display: { md: 'none' } }}
+            sx={{ display: 'inline-flex', [PERMANENT_NAV_QUERY]: { display: 'none' } }}
           >
             <MenuIcon />
           </IconButton>

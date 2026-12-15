@@ -29,6 +29,10 @@ import { useAuth } from '@/context/AuthContext';
 
 export const DRAWER_WIDTH = 250;
 
+// A phone on its side is wide enough for the docked menu, but too short.
+// Keep the drawer as an overlay until there is height for the home underneath.
+export const PERMANENT_NAV_QUERY = '@media (min-width:900px) and (min-height:500px)';
+
 const LOGO_SRC = encodeURI('/images/Logo Mediterráneo Aquasal en Azul y Gris.png');
 const WAVE_SRC = '/images/olas-turquesa.png';
 
@@ -317,6 +321,7 @@ function SidebarContent({ onNavigate }) {
         aria-hidden
         sx={{
           height: 168,
+          '@media (max-height: 520px)': { height: 88 },
           flexShrink: 0,
           backgroundImage: `url("${WAVE_SRC}")`,
           backgroundRepeat: 'no-repeat',
@@ -333,14 +338,22 @@ function SidebarContent({ onNavigate }) {
 
 export default function Sidebar({ mobileOpen, onMobileClose }) {
   return (
-    <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
+    <Box
+      component="nav"
+      sx={{
+        width: 0,
+        flexShrink: 0,
+        [PERMANENT_NAV_QUERY]: { width: DRAWER_WIDTH },
+      }}
+    >
       <Drawer
         variant="temporary"
         open={mobileOpen}
         onClose={onMobileClose}
         ModalProps={{ keepMounted: true }}
         sx={{
-          display: { xs: 'block', md: 'none' },
+          display: 'block',
+          [PERMANENT_NAV_QUERY]: { display: 'none' },
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: DRAWER_WIDTH,
@@ -357,7 +370,8 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
         variant="permanent"
         open
         sx={{
-          display: { xs: 'none', md: 'block' },
+          display: 'none',
+          [PERMANENT_NAV_QUERY]: { display: 'block' },
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: DRAWER_WIDTH,
