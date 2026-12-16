@@ -37,11 +37,12 @@ export default function Topbar({ onMenuClick }) {
       sx={{
         width: '100%',
         ml: 0,
+        bgcolor: '#FFFFFF',
         [PERMANENT_NAV_QUERY]: {
           width: `calc(100% - ${DRAWER_WIDTH}px)`,
           ml: `${DRAWER_WIDTH}px`,
+          bgcolor: 'transparent',
         },
-        bgcolor: 'transparent',
         backgroundImage: 'none',
         borderBottom: 'none',
         color: 'text.primary',
