@@ -14,8 +14,12 @@ import {
   Alert,
   Divider,
   CircularProgress,
+  IconButton,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined';
+import CloseIcon from '@mui/icons-material/Close';
 
 export default function UsuarioModal({ open, onClose, usuario = null, roles = [], onSuccess }) {
   const isEditing = Boolean(usuario?._id);
@@ -87,17 +91,32 @@ export default function UsuarioModal({ open, onClose, usuario = null, roles = []
     }
   };
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', gap: 1.2 }}>
-        <PersonAddAlt1OutlinedIcon color="primary" />
-        <Typography variant="h6" fontWeight={700} component="span">
-          {isEditing ? 'Editar usuario' : 'Nuevo usuario'}
-        </Typography>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      fullScreen={isMobile}
+      PaperProps={{ sx: { borderRadius: { xs: 0, sm: 4 } } }}
+    >
+      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+          <PersonAddAlt1OutlinedIcon color="primary" />
+          <Typography variant="h6" fontWeight={700} component="span">
+            {isEditing ? 'Editar usuario' : 'Nuevo usuario'}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" aria-label="Cerrar">
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </DialogTitle>
 
-      <Box component="form" onSubmit={handleSubmit}>
-        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, overflowY: 'auto' }}>
           {error && <Alert severity="error">{error}</Alert>}
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>

@@ -13,8 +13,12 @@ import {
   Typography,
   Alert,
   CircularProgress,
+  IconButton,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
+import CloseIcon from '@mui/icons-material/Close';
 
 export default function RolModal({ open, onClose, rol = null, onSuccess }) {
   const isEditing = Boolean(rol?._id);
@@ -60,17 +64,32 @@ export default function RolModal({ open, onClose, rol = null, onSuccess }) {
 
   const esAdminBase = rol?.nombre === 'ADMINISTRADOR';
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', gap: 1.2 }}>
-        <SecurityOutlinedIcon color="primary" />
-        <Typography variant="h6" fontWeight={700} component="span">
-          {isEditing ? 'Editar rol' : 'Nuevo rol'}
-        </Typography>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="xs"
+      fullScreen={isMobile}
+      PaperProps={{ sx: { borderRadius: { xs: 0, sm: 4 } } }}
+    >
+      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+          <SecurityOutlinedIcon color="primary" />
+          <Typography variant="h6" fontWeight={700} component="span">
+            {isEditing ? 'Editar rol' : 'Nuevo rol'}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" aria-label="Cerrar">
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </DialogTitle>
 
-      <Box component="form" onSubmit={handleSubmit}>
-        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, overflowY: 'auto' }}>
           {error && <Alert severity="error">{error}</Alert>}
 
           <TextField

@@ -71,7 +71,7 @@ export async function ensureBaseData() {
           subtitulo: 'Área recreativa',
           descripcion:
             'Piscina principal con vista al mar, zona de tumbonas y pérgola de descanso. Ideal para disfrutar en familia por bloques de horario.',
-          imagen_url: '/images/piscina.svg',
+          imagen_url: '/images/toldosPiscina.jpeg',
           icono: 'pool',
           modalidad_reserva: 'POR_HORAS',
           hora_apertura: '08:00',
@@ -87,7 +87,7 @@ export async function ensureBaseData() {
           subtitulo: 'Eventos y reuniones',
           descripcion:
             'Amplio salón climatizado con mobiliario, terraza y área de cocina para celebraciones privadas y eventos del condominio.',
-          imagen_url: '/images/salon-social.svg',
+          imagen_url: '/images/bannerReservas.jpeg',
           icono: 'salon',
           modalidad_reserva: 'DIA_COMPLETO',
           hora_apertura: '09:00',
@@ -103,7 +103,7 @@ export async function ensureBaseData() {
           subtitulo: 'Recreación al aire libre',
           descripcion:
             'Área de parrillera techada con mesón de piedra, lavaplatos y mesas exteriores para compartir al aire libre.',
-          imagen_url: '/images/parrillera.svg',
+          imagen_url: '/images/parrillera1.jpeg',
           icono: 'grill',
           modalidad_reserva: 'POR_HORAS',
           hora_apertura: '10:00',
@@ -115,6 +115,34 @@ export async function ensureBaseData() {
         },
       ]);
     } else {
+      await Espacio.updateMany(
+        { id_condominio: condominio._id, nombre: /^piscina$/i, imagen_url: '/images/piscina.svg' },
+        { $set: { imagen_url: '/images/toldosPiscina.jpeg' } }
+      );
+      await Espacio.updateMany(
+        {
+          id_condominio: condominio._id,
+          nombre: /cancha.*ten/i,
+          imagen_url: { $in: [null, '', '/images/piscina.svg', '/images/salon-social.svg', '/images/parrillera.svg'] },
+        },
+        { $set: { imagen_url: '/images/canchaTennis1.jpeg' } }
+      );
+      await Espacio.updateMany(
+        {
+          id_condominio: condominio._id,
+          nombre: /sal[oó]n/i,
+          imagen_url: { $in: [null, '', '/images/piscina.svg', '/images/salon-social.svg'] },
+        },
+        { $set: { imagen_url: '/images/bannerReservas.jpeg' } }
+      );
+      await Espacio.updateMany(
+        {
+          id_condominio: condominio._id,
+          nombre: /parrillera/i,
+          imagen_url: { $in: [null, '', '/images/piscina.svg', '/images/parrillera.svg'] },
+        },
+        { $set: { imagen_url: '/images/parrillera1.jpeg' } }
+      );
       espaciosCreados = await Espacio.find({ id_condominio: condominio._id });
     }
 

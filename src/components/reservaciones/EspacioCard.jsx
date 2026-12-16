@@ -56,7 +56,7 @@ export default function EspacioCard({ espacio, onSelect }) {
       {/* Imagen del espacio */}
       <Box
         component="img"
-        src={espacio.imagen_url || '/images/piscina.svg'}
+        src={espacio.imagen_url || '/images/toldosPiscina.jpeg'}
         alt={espacio.nombre}
         sx={{
           width: { xs: '100%', sm: 165 },

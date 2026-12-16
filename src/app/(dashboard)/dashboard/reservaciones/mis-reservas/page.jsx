@@ -82,7 +82,11 @@ export default function MisReservasPage() {
 
   return (
     <Box>
-      <PageHeroBanner title="Mis reservas" subtitle="Consulta el historial y estado de tus reservaciones de áreas comunes" />
+      <PageHeroBanner
+        title="Mis reservas"
+        subtitle="Consulta el historial y estado de tus reservaciones de áreas comunes"
+        imageUrl="/images/bannerReservas.jpeg"
+      />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Tabs value={filtro} onChange={(_, val) => setFiltro(val)} sx={{ bgcolor: '#FFFFFF', borderRadius: 3, px: 1, border: '1px solid #E2E8F0' }}>
@@ -115,7 +119,7 @@ export default function MisReservasPage() {
             <Card key={r._id}>
               <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { sm: 'center' }, justifyContent: 'space-between', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.2 }}>
-                  <Box component="img" src={r.id_espacio?.imagen_url || '/images/piscina.svg'} alt={r.id_espacio?.nombre || 'Espacio'} sx={{ width: 92, height: 72, borderRadius: 2.5, objectFit: 'cover', flexShrink: 0 }} />
+                  <Box component="img" src={r.id_espacio?.imagen_url || '/images/toldosPiscina.jpeg'} alt={r.id_espacio?.nombre || 'Espacio'} sx={{ width: 92, height: 72, borderRadius: 2.5, objectFit: 'cover', flexShrink: 0 }} />
                   <Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Typography variant="h4" sx={{ fontSize: '1.05rem', fontWeight: 700 }}>{r.id_espacio?.nombre || 'Área común'}</Typography>

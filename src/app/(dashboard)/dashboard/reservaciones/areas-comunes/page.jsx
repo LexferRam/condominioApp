@@ -101,7 +101,11 @@ export default function AreasComunesAdminPage() {
 
   return (
     <Box>
-      <PageHeroBanner title="Administración de áreas comunes" subtitle="Configura los espacios disponibles para reservación en el condominio" />
+      <PageHeroBanner
+        title="Administración de áreas comunes"
+        subtitle="Configura los espacios disponibles para reservación en el condominio"
+        imageUrl="/images/bannerReservas.jpeg"
+      />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
@@ -144,7 +148,7 @@ export default function AreasComunesAdminPage() {
               <Card key={esp._id}>
                 <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: { sm: 'center' }, justifyContent: 'space-between', gap: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.2 }}>
-                    <Box component="img" src={esp.imagen_url || '/images/piscina.svg'} alt={esp.nombre} sx={{ width: 100, height: 74, borderRadius: 2.5, objectFit: 'cover', flexShrink: 0 }} />
+                    <Box component="img" src={esp.imagen_url || '/images/toldosPiscina.jpeg'} alt={esp.nombre} sx={{ width: 100, height: 74, borderRadius: 2.5, objectFit: 'cover', flexShrink: 0 }} />
                     <Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                         <Typography variant="h4" sx={{ fontSize: '1.05rem', fontWeight: 700 }}>{esp.nombre}</Typography>

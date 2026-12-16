@@ -13,13 +13,18 @@ import {
   Typography,
   Alert,
   CircularProgress,
+  IconButton,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import CloseIcon from '@mui/icons-material/Close';
 
 const IMAGENES_PREDEFINIDAS = [
-  { label: 'Piscina', value: '/images/piscina.svg' },
-  { label: 'Salón social', value: '/images/salon-social.svg' },
-  { label: 'Parrillera', value: '/images/parrillera.svg' },
+  { label: 'Piscina', value: '/images/toldosPiscina.jpeg' },
+  { label: 'Cancha de tenis', value: '/images/canchaTennis1.jpeg' },
+  { label: 'Salón de usos múltiples / Social', value: '/images/bannerReservas.jpeg' },
+  { label: 'Parrillera', value: '/images/parrillera1.jpeg' },
 ];
 
 const ICONOS = [
@@ -36,7 +41,7 @@ export default function AreaComunModal({ open, onClose, espacio = null, onSucces
     nombre: '',
     subtitulo: '',
     descripcion: '',
-    imagen_url: '/images/piscina.svg',
+    imagen_url: '/images/toldosPiscina.jpeg',
     icono: 'default',
     modalidad_reserva: 'POR_HORAS',
     hora_apertura: '08:00',
@@ -54,7 +59,7 @@ export default function AreaComunModal({ open, onClose, espacio = null, onSucces
         nombre: espacio?.nombre || '',
         subtitulo: espacio?.subtitulo || '',
         descripcion: espacio?.descripcion || '',
-        imagen_url: espacio?.imagen_url || '/images/piscina.svg',
+        imagen_url: espacio?.imagen_url || '/images/toldosPiscina.jpeg',
         icono: espacio?.icono || 'default',
         modalidad_reserva: espacio?.modalidad_reserva || 'POR_HORAS',
         hora_apertura: espacio?.hora_apertura || '08:00',
@@ -96,17 +101,32 @@ export default function AreaComunModal({ open, onClose, espacio = null, onSucces
     }
   };
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', gap: 1.2 }}>
-        <SettingsOutlinedIcon color="primary" />
-        <Typography variant="h6" fontWeight={700} component="span">
-          {isEditing ? 'Editar área común' : 'Nueva área común'}
-        </Typography>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      fullScreen={isMobile}
+      PaperProps={{ sx: { borderRadius: { xs: 0, sm: 4 } } }}
+    >
+      <DialogTitle sx={{ pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+          <SettingsOutlinedIcon color="primary" />
+          <Typography variant="h6" fontWeight={700} component="span">
+            {isEditing ? 'Editar área común' : 'Nueva área común'}
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} size="small" aria-label="Cerrar">
+          <CloseIcon fontSize="small" />
+        </IconButton>
       </DialogTitle>
 
-      <Box component="form" onSubmit={handleSubmit}>
-        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, overflowY: 'auto' }}>
           {error && <Alert severity="error">{error}</Alert>}
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>

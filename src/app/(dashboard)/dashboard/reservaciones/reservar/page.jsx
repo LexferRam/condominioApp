@@ -79,6 +79,7 @@ export default function ReservarPage() {
       <PageHeroBanner
         title="Reservas"
         subtitle="Reserva de forma sencilla nuestras áreas comunes"
+        imageUrl="/images/bannerReservas.jpeg"
       />
 
       <Grid container spacing={3.5} alignItems="flex-start">

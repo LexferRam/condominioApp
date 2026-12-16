@@ -107,7 +107,7 @@ export async function POST(request) {
       nombre: body.nombre.trim(),
       subtitulo: body.subtitulo?.trim() || 'Área común',
       descripcion: body.descripcion?.trim() || '',
-      imagen_url: body.imagen_url || '/images/piscina.svg',
+      imagen_url: body.imagen_url || '/images/toldosPiscina.jpeg',
       icono: body.icono || 'default',
       modalidad_reserva: body.modalidad_reserva || 'POR_HORAS',
       hora_apertura: body.hora_apertura || '08:00',
