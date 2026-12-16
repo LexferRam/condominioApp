@@ -79,7 +79,11 @@ export default function UsuariosPage() {
 
   return (
     <Box>
-      <PageHeroBanner title="Administración de usuarios" subtitle="Crea y administra cuentas de propietarios, junta de condominio y administradores" />
+      <PageHeroBanner
+        title="Administración de usuarios"
+        subtitle="Crea y administra cuentas de propietarios, junta de condominio y administradores"
+        imageUrl="/images/bannerReservas.jpeg"
+      />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>

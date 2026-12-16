@@ -55,7 +55,11 @@ export default function RolesPage() {
 
   return (
     <Box>
-      <PageHeroBanner title="Administración de roles" subtitle="Gestiona los perfiles de acceso y permisos del condominio" />
+      <PageHeroBanner
+        title="Administración de roles"
+        subtitle="Gestiona los perfiles de acceso y permisos del condominio"
+        imageUrl="/images/bannerReservas.jpeg"
+      />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Tabs value={filtro} onChange={(_, v) => setFiltro(v)} sx={{ bgcolor: '#FFFFFF', borderRadius: 3, px: 1, border: '1px solid #E2E8F0' }}>
