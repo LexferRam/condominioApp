@@ -22,7 +22,16 @@ export default function DashboardLayout({ children }) {
           width: '100%',
           [PERMANENT_NAV_QUERY]: { width: `calc(100% - ${DRAWER_WIDTH}px)` },
           minWidth: 0,
-          bgcolor: isHome ? '#FFFFFF' : 'background.default',
+          bgcolor: isHome ? '#FFFFFF' : '#F4F7FB',
+          background: isHome
+            ? '#FFFFFF'
+            : `
+                radial-gradient(circle at 88% 8%, rgba(56, 151, 200, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 12% 85%, rgba(10, 117, 173, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 50% 45%, rgba(224, 242, 254, 0.45) 0%, transparent 65%),
+                linear-gradient(165deg, #F8FBFF 0%, #EEF5FC 55%, #E6F0FA 100%)
+              `,
+          position: 'relative',
         }}
       >
         <Topbar onMenuClick={() => setMobileOpen((prev) => !prev)} />
@@ -30,6 +39,8 @@ export default function DashboardLayout({ children }) {
         <Box
           component="main"
           sx={{
+            position: 'relative',
+            zIndex: 1,
             flexGrow: 1,
             display: 'flex',
             flexDirection: 'column',

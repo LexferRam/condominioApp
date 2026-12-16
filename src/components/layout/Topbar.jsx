@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
 import {
   AppBar,
   Toolbar,
@@ -24,7 +23,6 @@ import { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
 
 export default function Topbar({ onMenuClick }) {
   const { user, logout } = useAuth();
-  const isHome = usePathname() === '/dashboard';
   const [anchorEl, setAnchorEl] = useState(null);
 
   const initials = user
@@ -43,7 +41,7 @@ export default function Topbar({ onMenuClick }) {
           width: `calc(100% - ${DRAWER_WIDTH}px)`,
           ml: `${DRAWER_WIDTH}px`,
         },
-        bgcolor: isHome ? 'transparent' : '#FFFFFF',
+        bgcolor: 'transparent',
         backgroundImage: 'none',
         borderBottom: 'none',
         color: 'text.primary',
