@@ -10,16 +10,29 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
   MenuItem,
   Tab,
   Tabs,
   TextField,
   Typography,
 } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import PageHeroBanner from '@/components/layout/PageHeroBanner';
 import { CUENTAS_EDIFICIO } from '@/lib/adminDemo';
 
-const vacio = { apartamentoId: '', visitante: '', acompanantes: '', vehiculo: '', fecha: '' };
+const vacio = {
+  apartamentoId: '',
+  visitante: '',
+  identificacion: '',
+  acompanantes: [],
+  vehiculo: '',
+  fecha: '',
+};
+
+function acompanantesCompletos(personas) {
+  return personas.every((persona) => persona.nombre.trim() && persona.identificacion.trim());
+}
 
 export default function EntradaPage() {
   const [tab, setTab] = useState('visitas');
@@ -27,9 +40,26 @@ export default function EntradaPage() {
   const [abierto, setAbierto] = useState(false);
   const [form, setForm] = useState(vacio);
 
+  const puedeGuardar = Boolean(
+    form.apartamentoId
+    && form.visitante.trim()
+    && form.identificacion.trim()
+    && form.fecha
+    && acompanantesCompletos(form.acompanantes),
+  );
+
+  function actualizarAcompanante(index, field, value) {
+    setForm((current) => ({
+      ...current,
+      acompanantes: current.acompanantes.map((persona, personaIndex) => (
+        personaIndex === index ? { ...persona, [field]: value } : persona
+      )),
+    }));
+  }
+
   function guardar() {
     const cuenta = CUENTAS_EDIFICIO.find((item) => item.id === form.apartamentoId);
-    if (!cuenta || !form.visitante.trim() || !form.fecha) return;
+    if (!cuenta || !puedeGuardar) return;
     setVisitas((current) => [
       {
         id: `${Date.now()}`,
@@ -37,7 +67,11 @@ export default function EntradaPage() {
         apartamento: cuenta.apartamento,
         propietario: cuenta.propietario,
         visitante: form.visitante.trim(),
-        acompanantes: form.acompanantes.trim() || '0',
+        identificacion: form.identificacion.trim(),
+        acompanantes: form.acompanantes.map((persona) => ({
+          nombre: persona.nombre.trim(),
+          identificacion: persona.identificacion.trim(),
+        })),
         vehiculo: form.vehiculo.trim() || '—',
       },
       ...current,
@@ -83,7 +117,13 @@ export default function EntradaPage() {
                     {visita.fecha} · {visita.apartamento} · {visita.propietario}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.6 }}>
-                    Acompañantes: {visita.acompanantes} · Vehículo: {visita.vehiculo} · Por recibir
+                    Identificación: {visita.identificacion}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.4 }}>
+                    {visita.acompanantes.length === 0
+                      ? 'Sin acompañantes'
+                      : `Acompañantes: ${visita.acompanantes.map((persona) => `${persona.nombre} (${persona.identificacion})`).join(', ')}`}
+                    {' · '}Vehículo: {visita.vehiculo} · Por recibir
                   </Typography>
                 </CardContent>
               </Card>
@@ -99,7 +139,7 @@ export default function EntradaPage() {
         </Card>
       )}
 
-      <Dialog open={abierto} onClose={() => setAbierto(false)} fullWidth maxWidth="xs" PaperProps={{ sx: { borderRadius: 3 } }}>
+      <Dialog open={abierto} onClose={() => setAbierto(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 3 } }}>
         <DialogTitle sx={{ fontWeight: 700 }}>Notificar visita</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '8px !important' }}>
           <TextField select label="Apartamento" value={form.apartamentoId} onChange={(event) => setForm((current) => ({ ...current, apartamentoId: event.target.value }))} fullWidth>
@@ -108,13 +148,42 @@ export default function EntradaPage() {
             ))}
           </TextField>
           <TextField label="Visitante" value={form.visitante} onChange={(event) => setForm((current) => ({ ...current, visitante: event.target.value }))} fullWidth />
+          <TextField label="Identificación" value={form.identificacion} onChange={(event) => setForm((current) => ({ ...current, identificacion: event.target.value }))} placeholder="Cédula o pasaporte" fullWidth />
           <TextField label="Fecha" type="date" value={form.fecha} onChange={(event) => setForm((current) => ({ ...current, fecha: event.target.value }))} InputLabelProps={{ shrink: true }} fullWidth />
-          <TextField label="Acompañantes" value={form.acompanantes} onChange={(event) => setForm((current) => ({ ...current, acompanantes: event.target.value }))} fullWidth />
+          <Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>Acompañantes</Typography>
+              <Button
+                size="small"
+                onClick={() => setForm((current) => ({
+                  ...current,
+                  acompanantes: [...current.acompanantes, { nombre: '', identificacion: '' }],
+                }))}
+              >
+                Agregar
+              </Button>
+            </Box>
+            {form.acompanantes.length === 0 ? (
+              <Typography variant="caption" color="text.secondary">Sin acompañantes. Agrega a cada persona con su identificación.</Typography>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 1.5 }}>
+                {form.acompanantes.map((persona, index) => (
+                  <Box key={index} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr auto' }, gap: 1, alignItems: 'center' }}>
+                    <TextField label="Nombre" value={persona.nombre} onChange={(event) => actualizarAcompanante(index, 'nombre', event.target.value)} fullWidth />
+                    <TextField label="Identificación" value={persona.identificacion} onChange={(event) => actualizarAcompanante(index, 'identificacion', event.target.value)} placeholder="Cédula o pasaporte" fullWidth />
+                    <IconButton aria-label="Quitar acompañante" onClick={() => setForm((current) => ({ ...current, acompanantes: current.acompanantes.filter((_, personaIndex) => personaIndex !== index) }))}>
+                      <CloseIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Box>
           <TextField label="Nº de vehículo" value={form.vehiculo} onChange={(event) => setForm((current) => ({ ...current, vehiculo: event.target.value }))} fullWidth />
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button color="inherit" onClick={() => setAbierto(false)}>Cancelar</Button>
-          <Button variant="contained" disabled={!form.apartamentoId || !form.visitante.trim() || !form.fecha} onClick={guardar}>
+          <Button variant="contained" disabled={!puedeGuardar} onClick={guardar}>
             Guardar
           </Button>
         </DialogActions>
