@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,6 +12,7 @@ import {
   Collapse,
   Divider,
   Drawer,
+  useMediaQuery,
 } from '@mui/material';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
@@ -24,6 +25,11 @@ import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import PollOutlinedIcon from '@mui/icons-material/PollOutlined';
+import MeetingRoomOutlinedIcon from '@mui/icons-material/MeetingRoomOutlined';
+import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useAuth } from '@/context/AuthContext';
@@ -42,7 +48,11 @@ function SidebarContent({ onNavigate }) {
   const { user, logout } = useAuth();
   const isReservacionesActive = pathname.startsWith('/dashboard/reservaciones');
   const isAdminSectionActive =
-    pathname.startsWith('/dashboard/usuarios') || pathname.startsWith('/dashboard/roles');
+    pathname.startsWith('/dashboard/usuarios')
+    || pathname.startsWith('/dashboard/roles')
+    || pathname.startsWith('/dashboard/administracion');
+  const shortNav = useMediaQuery('(max-height: 760px)');
+  const adaptedShortNav = useRef(false);
   const [openReservas, setOpenReservas] = useState(true);
   const [openAdmin, setOpenAdmin] = useState(true);
 
@@ -51,7 +61,22 @@ function SidebarContent({ onNavigate }) {
     if (isAdminSectionActive) setOpenAdmin(true);
   }, [isReservacionesActive, isAdminSectionActive]);
 
+  useEffect(() => {
+    if (!shortNav || adaptedShortNav.current || isReservacionesActive) return;
+    adaptedShortNav.current = true;
+    setOpenReservas(false);
+  }, [shortNav, isReservacionesActive]);
+
+  const compactItem = {
+    '@media (max-height: 760px)': {
+      minHeight: 34,
+      py: 0.35,
+      mb: 0.25,
+    },
+  };
+
   const activePillStyle = {
+    ...compactItem,
     bgcolor: '#FFFFFF',
     color: '#064E78',
     borderRadius: '14px',
@@ -62,6 +87,7 @@ function SidebarContent({ onNavigate }) {
   };
 
   const defaultItemStyle = {
+    ...compactItem,
     color: 'rgba(255,255,255,0.86)',
     borderRadius: '14px',
     mb: 0.5,
@@ -94,14 +120,17 @@ function SidebarContent({ onNavigate }) {
           px: 2,
           pt: 2.75,
           pb: 1,
-          '&::-webkit-scrollbar': { width: 4 },
+          '@media (max-height: 760px)': { pt: 1.25, pb: 0.5 },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(255,255,255,0.6) transparent',
+          '&::-webkit-scrollbar': { width: 8 },
           '&::-webkit-scrollbar-thumb': {
-            backgroundColor: 'rgba(255,255,255,0.28)',
+            backgroundColor: 'rgba(255,255,255,0.6)',
             borderRadius: 99,
           },
         }}
       >
-      <Box sx={{ textAlign: 'center', mb: 2.25, px: 0.5 }}>
+      <Box sx={{ textAlign: 'center', mb: 2.25, px: 0.5, '@media (max-height: 760px)': { mb: 1 } }}>
         <Box
           component="img"
           src={LOGO_SRC}
@@ -114,6 +143,7 @@ function SidebarContent({ onNavigate }) {
             mx: 'auto',
             filter: 'brightness(0) invert(1)',
             userSelect: 'none',
+            '@media (max-height: 760px)': { maxWidth: 132, maxHeight: 52 },
           }}
         />
       </Box>
@@ -127,7 +157,18 @@ function SidebarContent({ onNavigate }) {
         }}
       />
 
-      <List component="nav" sx={{ px: 0.5 }}>
+      <List
+        component="nav"
+        sx={{
+          px: 0.5,
+          '@media (max-height: 760px)': {
+            '& .MuiListItemText-primary': {
+              whiteSpace: 'nowrap',
+              fontSize: '0.84rem !important',
+            },
+          },
+        }}
+      >
         <ListItemButton
           component={Link}
           href="/dashboard"
@@ -157,6 +198,24 @@ function SidebarContent({ onNavigate }) {
             primaryTypographyProps={{
               fontSize: '0.94rem',
               fontWeight: pathname.startsWith('/dashboard/recibos') ? 700 : 500,
+            }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          component={Link}
+          href="/dashboard/entrada"
+          onClick={onNavigate}
+          sx={pathname.startsWith('/dashboard/entrada') ? activePillStyle : defaultItemStyle}
+        >
+          <ListItemIcon sx={{ minWidth: 38 }}>
+            <MeetingRoomOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Control de entrada"
+            primaryTypographyProps={{
+              fontSize: '0.94rem',
+              fontWeight: pathname.startsWith('/dashboard/entrada') ? 700 : 500,
             }}
           />
         </ListItemButton>
@@ -309,6 +368,32 @@ function SidebarContent({ onNavigate }) {
                     }}
                   />
                 </ListItemButton>
+
+                {[
+                  ['/dashboard/administracion/informe', 'Informe del edificio', AssessmentOutlinedIcon],
+                  ['/dashboard/administracion/formas', 'Formas', DescriptionOutlinedIcon],
+                  ['/dashboard/administracion/encuestas', 'Encuestas', PollOutlinedIcon],
+                  ['/dashboard/administracion/soporte', 'Soporte', SupportAgentOutlinedIcon],
+                ].map(([href, label, Icon]) => (
+                  <ListItemButton
+                    key={href}
+                    component={Link}
+                    href={href}
+                    onClick={onNavigate}
+                    sx={pathname === href ? { ...activePillStyle, mb: 0.5 } : defaultItemStyle}
+                  >
+                    <ListItemIcon sx={{ minWidth: 34 }}>
+                      <Icon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={label}
+                      primaryTypographyProps={{
+                        fontSize: '0.9rem',
+                        fontWeight: pathname === href ? 700 : 500,
+                      }}
+                    />
+                  </ListItemButton>
+                ))}
               </List>
             </Collapse>
           </>
@@ -316,7 +401,21 @@ function SidebarContent({ onNavigate }) {
       </List>
       </Box>
 
-      <Box sx={{ flexShrink: 0, px: 2, pt: 0.5, pb: 1.25 }}>
+      <Box
+        sx={{
+          flexShrink: 0,
+          px: 2,
+          pt: 0.5,
+          pb: 1.25,
+          '@media (max-height: 760px)': {
+            position: 'relative',
+            zIndex: 1,
+            pt: 0,
+            pb: 0.5,
+            background: 'linear-gradient(180deg, rgba(6, 78, 120, 0.2) 0%, #043554 28%)',
+          },
+        }}
+      >
         <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', mb: 1 }} />
 
         <List sx={{ px: 0.5, py: 0 }}>
@@ -340,7 +439,15 @@ function SidebarContent({ onNavigate }) {
         aria-hidden
         sx={{
           height: 168,
-          '@media (max-height: 520px)': { height: 88 },
+          '@media (max-height: 760px)': {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 0,
+            height: 72,
+          },
+          '@media (max-height: 520px)': { height: 48 },
           flexShrink: 0,
           backgroundImage: `url("${WAVE_SRC}")`,
           backgroundRepeat: 'no-repeat',

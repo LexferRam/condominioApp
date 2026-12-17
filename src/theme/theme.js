@@ -20,7 +20,7 @@ const theme = createTheme({
     success: {
       main: '#1E7E34',
       light: '#E6F4EA',
-      contrastText: '#1E7E34',
+      contrastText: '#FFFFFF',
     },
     warning: {
       main: '#9A6700',
