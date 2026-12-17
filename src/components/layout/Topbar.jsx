@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   AppBar,
   Toolbar,
@@ -19,10 +20,12 @@ import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNone
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useAuth } from '@/context/AuthContext';
+import { useRecibos } from '@/context/RecibosContext';
 import { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
 
 export default function Topbar({ onMenuClick }) {
   const { user, logout } = useAuth();
+  const { noLeidas } = useRecibos();
   const [anchorEl, setAnchorEl] = useState(null);
 
   const initials = user
@@ -84,8 +87,20 @@ export default function Topbar({ onMenuClick }) {
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <IconButton size="small" sx={{ color: '#475569' }}>
-            <Badge variant="dot" color="primary">
+          <IconButton
+            component={Link}
+            href="/dashboard/notificaciones"
+            size="small"
+            aria-label={
+              noLeidas === 0
+                ? 'Notificaciones'
+                : noLeidas === 1
+                  ? '1 notificación sin leer'
+                  : `${noLeidas} notificaciones sin leer`
+            }
+            sx={{ color: '#475569' }}
+          >
+            <Badge badgeContent={noLeidas} color="primary" invisible={noLeidas === 0}>
               <NotificationsNoneOutlinedIcon />
             </Badge>
           </IconButton>

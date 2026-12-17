@@ -7,20 +7,18 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import dayjs from 'dayjs';
-import 'dayjs/locale/es';
 import { useAuth } from '@/context/AuthContext';
+import { useRecibos } from '@/context/RecibosContext';
 import { PERMANENT_NAV_QUERY } from '@/components/layout/Sidebar';
-
-dayjs.locale('es');
+import { formatDolar } from '@/lib/recibosDemo';
 
 const HERO_BACKGROUND = `/images/${encodeURIComponent('Fondo moderno de resort con piscina encurvada.png')}`;
 
 export default function DashboardHomePage() {
   const { user } = useAuth();
+  const { pendientes, ultimoRecibo } = useRecibos();
   const [infoToast, setInfoToast] = useState({ open: false, message: '' });
 
-  const mesActual = dayjs().format('MMMM YYYY');
   const firstName = user?.nombres || 'Reinaldo';
 
   const quickButtonSx = {
@@ -130,10 +128,9 @@ export default function DashboardHomePage() {
         </Box>
 
         <Paper
+          component={Link}
+          href="/dashboard/recibos"
           elevation={0}
-          onClick={() =>
-            setInfoToast({ open: true, message: 'El detalle de recibos estará disponible próximamente.' })
-          }
           sx={{
             bgcolor: '#E7F3FA',
             borderRadius: '20px',
@@ -141,6 +138,8 @@ export default function DashboardHomePage() {
             maxWidth: 440,
             mb: 3,
             cursor: 'pointer',
+            textDecoration: 'none',
+            display: 'block',
             border: '1px solid rgba(10, 117, 173, 0.08)',
             transition: 'transform 0.15s ease, box-shadow 0.15s ease',
             '&:hover': {
@@ -170,7 +169,7 @@ export default function DashboardHomePage() {
                   lineHeight: 1,
                 }}
               >
-                1
+                {pendientes.length}
               </Typography>
               <Typography variant="body2" sx={{ color: '#64748B', mt: 0.8, lineHeight: 1.3 }}>
                 Recibos pendientes
@@ -190,13 +189,13 @@ export default function DashboardHomePage() {
                   textTransform: 'capitalize',
                 }}
               >
-                {mesActual}
+                {ultimoRecibo?.mes || '—'}
               </Typography>
               <Typography variant="body2" sx={{ color: '#64748B', mt: 0.8, lineHeight: 1.3 }}>
                 Último recibo
               </Typography>
               <Typography variant="body2" sx={{ color: '#0F2942', fontWeight: 600, mt: 0.4 }}>
-                € 112,50
+                {ultimoRecibo ? formatDolar(ultimoRecibo.monto) : '—'}
               </Typography>
             </Box>
           </Box>

@@ -14,6 +14,7 @@ import {
   Drawer,
 } from '@mui/material';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
@@ -139,6 +140,24 @@ function SidebarContent({ onNavigate }) {
           <ListItemText
             primary="Inicio"
             primaryTypographyProps={{ fontSize: '0.94rem', fontWeight: pathname === '/dashboard' ? 700 : 500 }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          component={Link}
+          href="/dashboard/recibos"
+          onClick={onNavigate}
+          sx={pathname.startsWith('/dashboard/recibos') ? activePillStyle : defaultItemStyle}
+        >
+          <ListItemIcon sx={{ minWidth: 38 }}>
+            <ReceiptLongOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Recibos"
+            primaryTypographyProps={{
+              fontSize: '0.94rem',
+              fontWeight: pathname.startsWith('/dashboard/recibos') ? 700 : 500,
+            }}
           />
         </ListItemButton>
 
