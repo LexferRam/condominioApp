@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Reservacion from '@/models/Reservacion';
 import Espacio from '@/models/Espacio';
+import ElementoEspacio from '@/models/ElementoEspacio';
 import Usuario from '@/models/Usuario';
 import { getSessionUser } from '@/lib/auth';
 
@@ -42,6 +43,11 @@ export async function GET(request) {
         model: Espacio,
         select: 'nombre subtitulo icono imagen_url modalidad_reserva',
       })
+      .populate({
+        path: 'id_elemento',
+        model: ElementoEspacio,
+        select: 'nombre descripcion estatus createdAt',
+      })
       .populate({ path: 'id_usuario', model: Usuario, select: 'nombres apellidos email' })
       .sort({ fecha_reserva: -1, createdAt: -1 })
       .lean();
@@ -51,6 +57,7 @@ export async function GET(request) {
       _id: r._id.toString(),
       id_condominio: r.id_condominio?.toString(),
       id_espacio: r.id_espacio ? { ...r.id_espacio, _id: r.id_espacio._id.toString() } : null,
+      id_elemento: r.id_elemento ? { ...r.id_elemento, _id: r.id_elemento._id.toString() } : null,
       id_usuario: r.id_usuario ? { ...r.id_usuario, _id: r.id_usuario._id.toString() } : null,
     }));
 
@@ -72,8 +79,15 @@ export async function POST(request) {
     }
 
     await connectDB();
-    const { id_espacio, fecha_reserva, hora_inicio, hora_fin, cantidad_invitados, observaciones } =
-      (await request.json()) || {};
+    const {
+      id_espacio,
+      id_elemento,
+      fecha_reserva,
+      hora_inicio,
+      hora_fin,
+      cantidad_invitados,
+      observaciones,
+    } = (await request.json()) || {};
 
     if (!id_espacio || !fecha_reserva) {
       return NextResponse.json(
@@ -90,24 +104,58 @@ export async function POST(request) {
       );
     }
 
+    const elementosDelEspacio = await ElementoEspacio.find({
+      id_espacio: espacio._id,
+      estatus: { $ne: 'INACTIVO' },
+    }).lean();
+
+    let elementoSeleccionado = null;
+    if (elementosDelEspacio.length > 0) {
+      if (!id_elemento) {
+        return NextResponse.json(
+          { ok: false, message: `Debe seleccionar un elemento de ${espacio.nombre}.` },
+          { status: 400 }
+        );
+      }
+      elementoSeleccionado = await ElementoEspacio.findOne({
+        _id: id_elemento,
+        id_espacio: espacio._id,
+      });
+      if (!elementoSeleccionado || elementoSeleccionado.estatus !== 'ACTIVO') {
+        return NextResponse.json(
+          { ok: false, message: 'El elemento seleccionado no está disponible para reservar.' },
+          { status: 404 }
+        );
+      }
+    }
+
+    const capacidadMax = elementoSeleccionado?.capacidad_maxima || espacio.capacidad_maxima;
     const invitadosNum = Number(cantidad_invitados) || 1;
-    if (invitadosNum > espacio.capacidad_maxima) {
+    if (invitadosNum > capacidadMax) {
       return NextResponse.json(
-        { ok: false, message: `Excede la capacidad máxima (${espacio.capacidad_maxima} personas).` },
+        { ok: false, message: `Excede la capacidad máxima (${capacidadMax} personas).` },
         { status: 400 }
       );
     }
 
-    const reservasExistentes = await Reservacion.find({
+    const reservasQuery = {
       id_espacio: espacio._id,
       fecha_reserva,
       estatus: { $in: ['CONFIRMADA', 'PENDIENTE'] },
-    });
+    };
+    if (elementoSeleccionado) {
+      reservasQuery.id_elemento = elementoSeleccionado._id;
+    }
+
+    const reservasExistentes = await Reservacion.find(reservasQuery);
 
     if (espacio.modalidad_reserva === 'DIA_COMPLETO') {
       if (reservasExistentes.length > 0) {
+        const nombreObjetivo = elementoSeleccionado
+          ? `${espacio.nombre} (${elementoSeleccionado.nombre})`
+          : espacio.nombre;
         return NextResponse.json(
-          { ok: false, message: `${espacio.nombre} ya está reservado para el día ${fecha_reserva}.` },
+          { ok: false, message: `${nombreObjetivo} ya está reservado para el día ${fecha_reserva}.` },
           { status: 409 }
         );
       }
@@ -155,6 +203,7 @@ export async function POST(request) {
       codigo_reserva,
       id_condominio: espacio.id_condominio,
       id_espacio: espacio._id,
+      id_elemento: elementoSeleccionado ? elementoSeleccionado._id : null,
       id_usuario: session.id,
       fecha_reserva,
       modalidad: espacio.modalidad_reserva,

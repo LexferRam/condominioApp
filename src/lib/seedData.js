@@ -47,8 +47,8 @@ export async function ensureBaseData() {
       const hashedPassword = await bcrypt.hash('Admin123*', 10);
       admin = await Usuario.create({
         id_condominio: condominio._id,
-        nombres: 'Luis',
-        apellidos: 'Perez',
+        nombres: 'jhon',
+        apellidos: 'Doe',
         email: 'admin@condominio.com',
         telefono: '+58 412-5550199',
         password: hashedPassword,

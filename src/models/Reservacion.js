@@ -13,6 +13,11 @@ const ReservacionSchema = new mongoose.Schema(
       ref: 'Espacio',
       required: true,
     },
+    id_elemento: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ElementoEspacio',
+      default: null,
+    },
     id_usuario: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Usuario',
@@ -52,5 +57,10 @@ const ReservacionSchema = new mongoose.Schema(
 );
 
 ReservacionSchema.index({ id_espacio: 1, fecha_reserva: 1, estatus: 1 });
+ReservacionSchema.index({ id_elemento: 1, fecha_reserva: 1, estatus: 1 });
+
+if (mongoose.models.Reservacion && !mongoose.models.Reservacion.schema.path('id_elemento')) {
+  delete mongoose.models.Reservacion;
+}
 
 export default mongoose.models.Reservacion || mongoose.model('Reservacion', ReservacionSchema);

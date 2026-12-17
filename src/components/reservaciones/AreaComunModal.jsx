@@ -93,6 +93,19 @@ export default function AreaComunModal({ open, onClose, espacio = null, onSucces
         return;
       }
       setLoading(false);
+      setForm({
+        nombre: '',
+        subtitulo: '',
+        descripcion: '',
+        imagen_url: '/images/toldosPiscina.jpeg',
+        icono: 'default',
+        modalidad_reserva: 'POR_HORAS',
+        hora_apertura: '08:00',
+        hora_cierre: '22:00',
+        capacidad_maxima: 20,
+        estatus: 'ACTIVO',
+      });
+      setError('');
       onSuccess?.(data.espacio, isEditing);
       onClose();
     } catch {

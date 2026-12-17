@@ -94,9 +94,9 @@ export default function MisReservasPage() {
           <Tab label="Confirmadas" value="CONFIRMADA" />
           <Tab label="Canceladas" value="CANCELADA" />
         </Tabs>
-        <Button component={Link} href="/dashboard/reservaciones/reservar" variant="contained" startIcon={<AddIcon />}>
+        {/* <Button component={Link} href="/dashboard/reservaciones/reservar" variant="contained" startIcon={<AddIcon />}>
           Nueva reserva
-        </Button>
+        </Button> */}
       </Box>
 
       {loading ? (
@@ -123,6 +123,9 @@ export default function MisReservasPage() {
                   <Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Typography variant="h4" sx={{ fontSize: '1.05rem', fontWeight: 700 }}>{r.id_espacio?.nombre || 'Área común'}</Typography>
+                      {r.id_elemento?.nombre && (
+                        <Chip label={r.id_elemento.nombre} size="small" variant="outlined" color="primary" sx={{ fontWeight: 600 }} />
+                      )}
                       <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>#{r.codigo_reserva}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 0.8, color: 'text.secondary' }}>

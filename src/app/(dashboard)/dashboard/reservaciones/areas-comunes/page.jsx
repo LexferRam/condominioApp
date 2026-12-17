@@ -27,8 +27,10 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SearchIcon from '@mui/icons-material/Search';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import PageHeroBanner from '@/components/layout/PageHeroBanner';
 import AreaComunModal from '@/components/reservaciones/AreaComunModal';
+import ElementosEspacioModal from '@/components/reservaciones/ElementosEspacioModal';
 
 export default function AreasComunesAdminPage() {
   const [espacios, setEspacios] = useState([]);
@@ -37,6 +39,7 @@ export default function AreasComunesAdminPage() {
   const [busqueda, setBusqueda] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [espacioEditando, setEspacioEditando] = useState(null);
+  const [espacioElementos, setEspacioElementos] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
 
@@ -153,6 +156,15 @@ export default function AreasComunesAdminPage() {
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                         <Typography variant="h4" sx={{ fontSize: '1.05rem', fontWeight: 700 }}>{esp.nombre}</Typography>
                         <Chip label={st.label} size="small" sx={{ bgcolor: st.bgcolor, color: st.color, fontWeight: 700 }} />
+                        {esp.elementos?.length > 0 && (
+                          <Chip
+                            icon={<LayersOutlinedIcon sx={{ fontSize: 14 }} />}
+                            label={`${esp.elementos.length} ${esp.elementos.length === 1 ? 'elemento' : 'elementos'}`}
+                            size="small"
+                            variant="outlined"
+                            color="primary"
+                          />
+                        )}
                       </Box>
                       <Typography variant="body2" color="text.secondary">{esp.subtitulo}</Typography>
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 0.6, color: 'text.secondary' }}>
@@ -168,6 +180,7 @@ export default function AreasComunesAdminPage() {
                     </Box>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, alignSelf: { xs: 'flex-end', sm: 'center' } }}>
+                    <Button size="small" variant="outlined" startIcon={<LayersOutlinedIcon />} onClick={() => setEspacioElementos(esp)}>Elementos</Button>
                     <Button size="small" variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => { setEspacioEditando(esp); setModalOpen(true); }}>Editar</Button>
                     <IconButton color="error" onClick={() => setConfirmDelete(esp)} title="Eliminar / Desactivar"><DeleteOutlineIcon /></IconButton>
                   </Box>
@@ -179,6 +192,13 @@ export default function AreasComunesAdminPage() {
       )}
 
       <AreaComunModal open={modalOpen} onClose={() => setModalOpen(false)} espacio={espacioEditando} onSuccess={handleSuccess} />
+
+      <ElementosEspacioModal
+        open={Boolean(espacioElementos)}
+        onClose={() => setEspacioElementos(null)}
+        espacio={espacioElementos}
+        onUpdated={fetchEspacios}
+      />
 
       <Dialog open={Boolean(confirmDelete)} onClose={() => setConfirmDelete(null)} PaperProps={{ sx: { borderRadius: 3 } }}>
         <DialogTitle fontWeight={700}>¿Eliminar área común?</DialogTitle>

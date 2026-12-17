@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Espacio from '@/models/Espacio';
+import ElementoEspacio from '@/models/ElementoEspacio';
 import Reservacion from '@/models/Reservacion';
 import { getSessionUser } from '@/lib/auth';
 import { ensureBaseData } from '@/lib/seedData';
@@ -18,16 +19,23 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const fecha = searchParams.get('fecha'); // YYYY-MM-DD
     const incluirInactivos = searchParams.get('incluirInactivos') === 'true';
+    const mostrarInactivos = incluirInactivos && session.rol === 'ADMINISTRADOR';
 
-    const filter =
-      incluirInactivos && session.rol === 'ADMINISTRADOR'
-        ? {}
-        : { estatus: { $ne: 'INACTIVO' } };
+    const filter = mostrarInactivos ? {} : { estatus: { $ne: 'INACTIVO' } };
     if (session.id_condominio) {
       filter.id_condominio = session.id_condominio;
     }
 
     const espacios = await Espacio.find(filter).sort({ createdAt: 1 }).lean();
+    const espacioIds = espacios.map((e) => e._id);
+
+    const elementosFilter = { id_espacio: { $in: espacioIds } };
+    if (!mostrarInactivos) {
+      elementosFilter.estatus = { $ne: 'INACTIVO' };
+    }
+    const todosElementos = await ElementoEspacio.find(elementosFilter)
+      .sort({ orden: 1, createdAt: 1 })
+      .lean();
 
     let reservasDelDia = [];
     if (fecha) {
@@ -35,36 +43,92 @@ export async function GET(request) {
         fecha_reserva: fecha,
         estatus: { $in: ['CONFIRMADA', 'PENDIENTE'] },
       })
-        .select('id_espacio modalidad hora_inicio hora_fin estatus codigo_reserva')
+        .select('id_espacio id_elemento modalidad hora_inicio hora_fin estatus codigo_reserva')
         .lean();
     }
 
     const espaciosConDisponibilidad = espacios.map((espacio) => {
+      const espIdStr = espacio._id.toString();
       const reservasEspacio = reservasDelDia.filter(
-        (r) => r.id_espacio.toString() === espacio._id.toString()
+        (r) => r.id_espacio.toString() === espIdStr
       );
+
+      const elementosEspacio = todosElementos
+        .filter((el) => el.id_espacio.toString() === espIdStr)
+        .map((el) => {
+          const elIdStr = el._id.toString();
+          const reservasEl = reservasEspacio.filter(
+            (r) => r.id_elemento && r.id_elemento.toString() === elIdStr
+          );
+
+          let elEstado = 'DISPONIBLE';
+          if (espacio.estatus === 'MANTENIMIENTO' || el.estatus === 'MANTENIMIENTO') {
+            elEstado = 'MANTENIMIENTO';
+          } else if (el.estatus === 'INACTIVO') {
+            elEstado = 'INACTIVO';
+          } else if (fecha && reservasEl.length > 0) {
+            elEstado =
+              espacio.modalidad_reserva === 'DIA_COMPLETO' ? 'RESERVADO' : 'PARCIAL';
+          }
+
+          return {
+            ...el,
+            _id: elIdStr,
+            id_condominio: el.id_condominio.toString(),
+            id_espacio: el.id_espacio.toString(),
+            estado_disponibilidad: elEstado,
+            reservas_dia: reservasEl.map((r) => ({
+              ...r,
+              _id: r._id.toString(),
+              id_espacio: r.id_espacio.toString(),
+              id_elemento: r.id_elemento ? r.id_elemento.toString() : null,
+            })),
+          };
+        });
+
+      const elementosNoInactivos = elementosEspacio.filter((el) => el.estatus !== 'INACTIVO');
+      const elementosActivos = elementosEspacio.filter((el) => el.estatus === 'ACTIVO');
 
       let estado_disponibilidad = 'DISPONIBLE';
       if (espacio.estatus === 'MANTENIMIENTO') {
         estado_disponibilidad = 'MANTENIMIENTO';
+      } else if (elementosNoInactivos.length > 0) {
+        if (elementosActivos.length === 0) {
+          estado_disponibilidad = 'MANTENIMIENTO';
+        } else if (fecha) {
+          const todosReservados = elementosActivos.every(
+            (el) => el.estado_disponibilidad === 'RESERVADO'
+          );
+          const algunoConReserva = elementosActivos.some(
+            (el) =>
+              el.estado_disponibilidad === 'RESERVADO' ||
+              el.estado_disponibilidad === 'PARCIAL'
+          );
+          if (todosReservados) {
+            estado_disponibilidad = 'RESERVADO';
+          } else if (algunoConReserva) {
+            estado_disponibilidad = 'PARCIAL';
+          }
+        }
       } else if (fecha && reservasEspacio.length > 0) {
         if (espacio.modalidad_reserva === 'DIA_COMPLETO') {
           estado_disponibilidad = 'RESERVADO';
         } else {
-          // POR_HORAS: sigue disponible en otros horarios, o reservado parcialmente
           estado_disponibilidad = 'PARCIAL';
         }
       }
 
       return {
         ...espacio,
-        _id: espacio._id.toString(),
+        _id: espIdStr,
         id_condominio: espacio.id_condominio.toString(),
         estado_disponibilidad,
+        elementos: elementosEspacio,
         reservas_dia: reservasEspacio.map((r) => ({
           ...r,
           _id: r._id.toString(),
           id_espacio: r.id_espacio.toString(),
+          id_elemento: r.id_elemento ? r.id_elemento.toString() : null,
         })),
       };
     });

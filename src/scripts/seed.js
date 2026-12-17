@@ -81,8 +81,8 @@ async function runSeed() {
     const password = await bcrypt.hash('Admin123*', 10);
     admin = await Usuario.create({
       id_condominio: condominio._id,
-      nombres: 'Reinaldo',
-      apellidos: 'Requena',
+      nombres: 'jhon',
+      apellidos: 'Doe',
       email: 'admin@condominio.com',
       telefono: '+58 412-5550199',
       password,

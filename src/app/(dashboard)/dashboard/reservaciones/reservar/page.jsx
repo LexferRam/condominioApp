@@ -115,13 +115,13 @@ export default function ReservarPage() {
               </Typography>
             </Box>
 
-            <Button
+            {/* <Button
               variant="contained"
               startIcon={<AddIcon />}
               onClick={() => handleOpenModal(null)}
             >
               Nueva reserva
-            </Button>
+            </Button> */}
           </Box>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

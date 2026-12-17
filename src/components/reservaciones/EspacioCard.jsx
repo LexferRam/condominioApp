@@ -35,6 +35,10 @@ function getEstadoConfig(estado) {
 
 export default function EspacioCard({ espacio, onSelect }) {
   const estado = getEstadoConfig(espacio.estado_disponibilidad);
+  const elementosActivos = (espacio.elementos || []).filter((el) => el.estatus === 'ACTIVO');
+  const elementosDisponibles = elementosActivos.filter(
+    (el) => el.estado_disponibilidad !== 'RESERVADO'
+  );
 
   return (
     <Card
@@ -104,6 +108,8 @@ export default function EspacioCard({ espacio, onSelect }) {
               {espacio.modalidad_reserva === 'DIA_COMPLETO'
                 ? 'Reserva por día completo'
                 : `Por horas (${espacio.hora_apertura} - ${espacio.hora_cierre})`}
+              {elementosActivos.length > 0 &&
+                ` • ${elementosDisponibles.length} de ${elementosActivos.length} elementos disp.`}
             </Typography>
           </Box>
         </Box>
