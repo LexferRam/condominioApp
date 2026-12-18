@@ -6,6 +6,7 @@ import { Box } from '@mui/material';
 import Sidebar, { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
 import Topbar from './Topbar';
 import { RecibosProvider } from '@/context/RecibosContext';
+import { CuentasProvider } from '@/context/CuentasContext';
 
 export default function DashboardLayout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -13,6 +14,7 @@ export default function DashboardLayout({ children }) {
 
   return (
     <RecibosProvider>
+    <CuentasProvider>
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Sidebar mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
 
@@ -62,6 +64,7 @@ export default function DashboardLayout({ children }) {
         </Box>
       </Box>
     </Box>
+    </CuentasProvider>
     </RecibosProvider>
   );
 }

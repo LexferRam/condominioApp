@@ -26,6 +26,7 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import SecurityOutlinedIcon from '@mui/icons-material/SecurityOutlined';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import PollOutlinedIcon from '@mui/icons-material/PollOutlined';
 import MeetingRoomOutlinedIcon from '@mui/icons-material/MeetingRoomOutlined';
@@ -371,6 +372,7 @@ function SidebarContent({ onNavigate }) {
 
                 {[
                   ['/dashboard/administracion/informe', 'Informe del edificio', AssessmentOutlinedIcon],
+                  ['/dashboard/administracion/cartelera', 'Cartelera Digital', CampaignOutlinedIcon],
                   ['/dashboard/administracion/formas', 'Formas', DescriptionOutlinedIcon],
                   ['/dashboard/administracion/encuestas', 'Encuestas', PollOutlinedIcon],
                   ['/dashboard/administracion/soporte', 'Soporte', SupportAgentOutlinedIcon],

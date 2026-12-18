@@ -15,13 +15,14 @@ import {
   Typography,
 } from '@mui/material';
 import PageHeroBanner from '@/components/layout/PageHeroBanner';
-import { CUENTAS_EDIFICIO } from '@/lib/adminDemo';
+import { useCuentas } from '@/context/CuentasContext';
 import { CONDOMINIO_AVISO } from '@/lib/recibosDemo';
 
 export default function FormasPage() {
+  const { cuentas } = useCuentas();
   const [apartamentoId, setApartamentoId] = useState('');
   const [vistaPrevia, setVistaPrevia] = useState(false);
-  const cuenta = CUENTAS_EDIFICIO.find((item) => item.id === apartamentoId);
+  const cuenta = cuentas.find((item) => item.id === apartamentoId);
   const solvente = cuenta ? cuenta.saldo <= 0 && cuenta.porConciliar === 0 : false;
 
   return (
@@ -40,7 +41,7 @@ export default function FormasPage() {
             onChange={(event) => setApartamentoId(event.target.value)}
             fullWidth
           >
-            {CUENTAS_EDIFICIO.map((item) => (
+            {cuentas.map((item) => (
               <MenuItem key={item.id} value={item.id}>
                 {item.apartamento} · {item.propietario}
               </MenuItem>

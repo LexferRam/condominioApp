@@ -1,25 +1,24 @@
 'use client';
 
-import { Box, Card, CardContent, Chip, Typography } from '@mui/material';
+import Link from 'next/link';
+import { Box, Button, Card, CardContent, Chip, Typography } from '@mui/material';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import SavingsOutlinedIcon from '@mui/icons-material/SavingsOutlined';
 import PageHeroBanner from '@/components/layout/PageHeroBanner';
-import { CUENTAS_EDIFICIO, resumenEdificio } from '@/lib/adminDemo';
+import { useCuentas } from '@/context/CuentasContext';
 import { formatDolar } from '@/lib/recibosDemo';
 
-const resumen = resumenEdificio(CUENTAS_EDIFICIO);
-
-const TARJETAS = [
-  { key: 'deuda', label: 'Saldo deudor', valor: formatDolar(resumen.saldoDeudor), icon: AccountBalanceWalletOutlinedIcon },
-  { key: 'avisos', label: 'Avisos', valor: String(resumen.avisos), icon: ReceiptLongOutlinedIcon },
-  { key: 'conciliar', label: 'Por conciliar', valor: String(resumen.porConciliar), detalle: formatDolar(resumen.montoConciliar), icon: FactCheckOutlinedIcon },
-  { key: 'favor', label: 'Saldos a favor', valor: formatDolar(resumen.saldoFavor), icon: SavingsOutlinedIcon },
-];
-
 export default function InformeEdificioPage() {
-  const cuentas = [...CUENTAS_EDIFICIO].sort((a, b) => b.saldo - a.saldo);
+  const { cuentas, resumen } = useCuentas();
+  const ordenadas = [...cuentas].sort((a, b) => b.saldo - a.saldo);
+  const tarjetas = [
+    { key: 'deuda', label: 'Saldo deudor', valor: formatDolar(resumen.saldoDeudor), icon: AccountBalanceWalletOutlinedIcon },
+    { key: 'avisos', label: 'Avisos', valor: String(resumen.avisos), icon: ReceiptLongOutlinedIcon },
+    { key: 'conciliar', label: 'Por conciliar', valor: String(resumen.porConciliar), detalle: formatDolar(resumen.montoConciliar), icon: FactCheckOutlinedIcon },
+    { key: 'favor', label: 'Saldos a favor', valor: formatDolar(resumen.saldoFavor), icon: SavingsOutlinedIcon },
+  ];
 
   return (
     <Box>
@@ -29,7 +28,7 @@ export default function InformeEdificioPage() {
       />
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
-        {TARJETAS.map((tarjeta) => {
+        {tarjetas.map((tarjeta) => {
           const Icon = tarjeta.icon;
           return (
             <Card key={tarjeta.key}>
@@ -76,7 +75,7 @@ export default function InformeEdificioPage() {
 
       <Typography variant="h4" sx={{ mb: 2 }}>Cuentas por cobrar</Typography>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {cuentas.map((cuenta) => {
+        {ordenadas.map((cuenta) => {
           const aFavor = cuenta.saldo < 0;
           return (
             <Card key={cuenta.id}>
@@ -101,8 +100,15 @@ export default function InformeEdificioPage() {
                     <Chip label="Por conciliar" size="small" sx={{ bgcolor: '#E0F2FE', color: '#0369A1', fontWeight: 700 }} />
                   ) : null}
                   <Typography sx={{ fontWeight: 700, color: aFavor ? '#1E7E34' : '#064E78' }}>
-                    {aFavor ? `A favor ${formatDolar(Math.abs(cuenta.saldo))}` : formatDolar(cuenta.saldo)}
+                    {cuenta.saldo === 0
+                      ? 'Al día'
+                      : aFavor
+                        ? `A favor ${formatDolar(Math.abs(cuenta.saldo))}`
+                        : formatDolar(cuenta.saldo)}
                   </Typography>
+                  <Button component={Link} href={`/dashboard/administracion/informe/${cuenta.id}`} size="small" variant="outlined">
+                    Ver
+                  </Button>
                 </Box>
               </CardContent>
             </Card>

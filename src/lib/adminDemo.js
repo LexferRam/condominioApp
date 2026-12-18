@@ -14,6 +14,54 @@ export const CUENTAS_EDIFICIO = [
   { id: '4d', apartamento: 'Apto. 4-D', propietario: 'Andrés Gil', avisos: 0, saldo: -42.3, porConciliar: 0 },
 ];
 
+const MESES = [
+  ['Diciembre 2026', '05/12/2026'],
+  ['Noviembre 2026', '05/11/2026'],
+  ['Octubre 2026', '05/10/2026'],
+  ['Septiembre 2026', '05/09/2026'],
+  ['Agosto 2026', '05/08/2026'],
+  ['Julio 2026', '05/07/2026'],
+  ['Junio 2026', '05/06/2026'],
+  ['Mayo 2026', '05/05/2026'],
+  ['Abril 2026', '05/04/2026'],
+  ['Marzo 2026', '05/03/2026'],
+  ['Febrero 2026', '05/02/2026'],
+  ['Enero 2026', '05/01/2026'],
+];
+
+function partir(total, partes) {
+  const cents = Math.round(total * 100);
+  const base = Math.floor(cents / partes);
+  const extra = cents - base * partes;
+  return Array.from({ length: partes }, (_, index) => (base + (index < extra ? 1 : 0)) / 100);
+}
+
+export function lineasIniciales(cuenta) {
+  if (cuenta.avisos <= 0 || cuenta.saldo <= 0) return [];
+  const conciliar = Math.round(cuenta.porConciliar * 100);
+  const saldo = Math.round(cuenta.saldo * 100);
+  let montos;
+  let marcas;
+  if (conciliar <= 0 || cuenta.avisos === 1) {
+    montos = partir(cuenta.saldo, cuenta.avisos);
+    marcas = montos.map(() => conciliar > 0);
+  } else if (conciliar >= saldo) {
+    montos = partir(cuenta.saldo, cuenta.avisos);
+    marcas = montos.map(() => true);
+  } else {
+    const resto = (saldo - conciliar) / 100;
+    montos = [cuenta.porConciliar, ...partir(resto, cuenta.avisos - 1)];
+    marcas = montos.map((_, index) => index === 0);
+  }
+  return montos.map((monto, index) => ({
+    id: `${cuenta.id}-${index}`,
+    titulo: `Recibo ${MESES[index][0]}`,
+    fechaEmision: MESES[index][1],
+    monto,
+    porConciliar: marcas[index],
+  }));
+}
+
 export const TRAMOS_DEUDA = [
   { id: '1-3', label: '1 a 3 avisos', min: 1, max: 3 },
   { id: '4-6', label: '4 a 6 avisos', min: 4, max: 6 },

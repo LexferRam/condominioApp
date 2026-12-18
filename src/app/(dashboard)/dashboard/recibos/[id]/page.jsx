@@ -217,7 +217,7 @@ export default function ReciboDetallePage() {
           {recibo.estatus === 'PENDIENTE' ? (
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3 }}>
               <Button variant="contained" onClick={() => abrirAvisoPago(recibo.id)}>
-                Avisar pago
+                Notificar pago
               </Button>
             </Box>
           ) : null}
