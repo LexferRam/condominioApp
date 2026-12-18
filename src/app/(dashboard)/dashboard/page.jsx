@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Box, Typography, Button, Paper, Snackbar, Alert } from '@mui/material';
+import { Box, Typography, Button, Paper, Snackbar, Alert, Skeleton } from '@mui/material';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import HandymanOutlinedIcon from '@mui/icons-material/HandymanOutlined';
@@ -15,11 +15,11 @@ import { formatDolar } from '@/lib/recibosDemo';
 const HERO_BACKGROUND = `/images/${encodeURIComponent('Fondo moderno de resort con piscina encurvada.png')}`;
 
 export default function DashboardHomePage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { pendientes, ultimoRecibo } = useRecibos();
   const [infoToast, setInfoToast] = useState({ open: false, message: '' });
 
-  const firstName = user?.nombres || 'Reinaldo';
+  const firstName = user?.nombres || '';
 
   const quickButtonSx = {
     bgcolor: '#FFFFFF',
@@ -117,9 +117,23 @@ export default function DashboardHomePage() {
             }}
           >
             Bienvenido,{' '}
-            <Box component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>
-              {firstName}
-            </Box>
+            {authLoading ? (
+              <Skeleton
+                component="span"
+                variant="text"
+                animation="wave"
+                sx={{
+                  display: 'inline-block',
+                  width: { xs: 130, sm: 175 },
+                  verticalAlign: 'middle',
+                  borderRadius: 1,
+                }}
+              />
+            ) : (
+              <Box component="span" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                {firstName}
+              </Box>
+            )}
           </Typography>
 
           <Typography variant="body1" sx={{ color: '#334155', fontSize: { xs: '0.98rem', sm: '1.1rem' }, mb: 0 }}>
