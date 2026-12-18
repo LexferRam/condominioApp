@@ -71,30 +71,82 @@ async function runSeed() {
     });
   }
 
-  let rolAdmin = await Rol.findOne({ nombre: 'ADMINISTRADOR' });
-  if (!rolAdmin) {
-    rolAdmin = await Rol.create({ nombre: 'ADMINISTRADOR', estatus: 'ACTIVO' });
+  const rolesNombres = [
+    'ADMINISTRADOR',
+    'PROPIETARIO',
+    'JUNTA_CONDOMINIO',
+    'VIGILANCIA',
+    'ADMINISTRADOR_DE_CONDOMINIO',
+  ];
+  const rolesMap = {};
+  for (const nombre of rolesNombres) {
+    let rol = await Rol.findOne({ nombre });
+    if (!rol) {
+      rol = await Rol.create({ nombre, estatus: 'ACTIVO' });
+    }
+    rolesMap[nombre] = rol;
   }
 
-  let admin = await Usuario.findOne({ email: 'admin@condominio.com' });
-  if (!admin) {
-    const password = await bcrypt.hash('Admin123*', 10);
-    admin = await Usuario.create({
-      id_condominio: condominio._id,
+  const usuariosSeed = [
+    {
       nombres: 'jhon',
       apellidos: 'Doe',
       email: 'admin@condominio.com',
       telefono: '+58 412-5550199',
-      password,
-      id_rol: rolAdmin._id,
-      estatus: 'ACTIVO',
-      cambio_pass: false,
-      creado_por: 'SEED',
-      actualizado_por: 'SEED',
-    });
+      passwordPlain: 'Admin123*',
+      rolNombre: 'ADMINISTRADOR',
+    },
+    {
+      nombres: 'Carlos',
+      apellidos: 'Mendoza',
+      email: 'propietario@condominio.com',
+      telefono: '+58 412-5550101',
+      passwordPlain: 'Propietario123*',
+      rolNombre: 'PROPIETARIO',
+    },
+    {
+      nombres: 'Luis',
+      apellidos: 'Pérez',
+      email: 'vigilancia@condominio.com',
+      telefono: '+58 412-5550102',
+      passwordPlain: 'Vigilancia123*',
+      rolNombre: 'VIGILANCIA',
+    },
+    {
+      nombres: 'María',
+      apellidos: 'Rodríguez',
+      email: 'admin.condominio@condominio.com',
+      telefono: '+58 412-5550103',
+      passwordPlain: 'AdminCondo123*',
+      rolNombre: 'ADMINISTRADOR_DE_CONDOMINIO',
+    },
+  ];
+
+  let admin = null;
+  for (const u of usuariosSeed) {
+    let usuario = await Usuario.findOne({ email: u.email });
+    if (!usuario) {
+      const password = await bcrypt.hash(u.passwordPlain, 10);
+      usuario = await Usuario.create({
+        id_condominio: condominio._id,
+        nombres: u.nombres,
+        apellidos: u.apellidos,
+        email: u.email,
+        telefono: u.telefono,
+        password,
+        id_rol: rolesMap[u.rolNombre]._id,
+        estatus: 'ACTIVO',
+        cambio_pass: false,
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    }
+    if (u.rolNombre === 'ADMINISTRADOR') {
+      admin = usuario;
+    }
   }
 
-  console.log('Seed completado. Admin:', admin.email);
+  console.log('Seed completado. Admin:', admin?.email);
   await mongoose.disconnect();
 }
 

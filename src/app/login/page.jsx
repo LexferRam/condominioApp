@@ -56,9 +56,32 @@ export default function LoginPage() {
     }
   };
 
-  const fillAdminDemo = () => {
-    setEmail('admin@condominio.com');
-    setPassword('Admin123*');
+  const DEMO_USERS = [
+    {
+      label: 'Administrador',
+      email: 'admin@condominio.com',
+      password: 'Admin123*',
+    },
+    {
+      label: 'Administrador de Condominio',
+      email: 'admin.condominio@condominio.com',
+      password: 'AdminCondo123*',
+    },
+    {
+      label: 'Propietario',
+      email: 'propietario@condominio.com',
+      password: 'Propietario123*',
+    },
+    {
+      label: 'Vigilancia',
+      email: 'vigilancia@condominio.com',
+      password: 'Vigilancia123*',
+    },
+  ];
+
+  const fillDemoUser = (demoEmail, demoPassword) => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
   };
 
   return (
@@ -197,28 +220,44 @@ export default function LoginPage() {
                 bgcolor: '#F1F6FA',
                 border: '1px dashed #BAE6FD',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1,
-                flexWrap: 'wrap',
+                flexDirection: 'column',
+                gap: 1.25,
               }}
             >
-              <Box>
-                <Typography variant="caption" fontWeight={700} color="primary.dark" display="block">
-                  Usuario Administrador Base:
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  admin@condominio.com / Admin123*
-                </Typography>
-              </Box>
-              <Chip
-                label="Autocompletar"
-                size="small"
-                color="primary"
-                variant="outlined"
-                onClick={fillAdminDemo}
-                sx={{ cursor: 'pointer' }}
-              />
+              <Typography variant="caption" fontWeight={700} color="primary.dark" display="block">
+                Usuarios Seed (Autocompletar):
+              </Typography>
+              {DEMO_USERS.map((demo) => (
+                <Box
+                  key={demo.email}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    flexWrap: 'wrap',
+                    pt: 0.75,
+                    borderTop: '1px solid rgba(186, 230, 253, 0.7)',
+                  }}
+                >
+                  <Box>
+                    <Typography variant="caption" fontWeight={700} color="text.primary" display="block">
+                      {demo.label}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {demo.email} / {demo.password}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    label="Autocompletar"
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                    onClick={() => fillDemoUser(demo.email, demo.password)}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                </Box>
+              ))}
             </Box>
           </CardContent>
         </Card>
