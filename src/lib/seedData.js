@@ -5,6 +5,7 @@ import Rol from '@/models/Rol';
 import Usuario from '@/models/Usuario';
 import Espacio from '@/models/Espacio';
 import Reservacion from '@/models/Reservacion';
+import OpcionMenu from '@/models/OpcionMenu';
 
 let seedPromise = null;
 
@@ -218,6 +219,214 @@ export async function ensureBaseData() {
         creado_por: admin.email,
         actualizado_por: admin.email,
       });
+    }
+
+    // 6. Opciones de menú del Sidebar por rol
+    const opcionesCount = await OpcionMenu.countDocuments();
+    if (opcionesCount === 0) {
+      const todosRoles = Object.values(rolesMap).map((r) => r._id);
+      const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
+
+      await OpcionMenu.insertMany([
+        {
+          codigo: 'inicio',
+          nombre: 'Inicio',
+          ruta: '/dashboard',
+          icono: 'home',
+          orden: 1,
+          coincidencia_ruta: 'EXACT',
+          roles: todosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'recibos',
+          nombre: 'Recibos',
+          ruta: '/dashboard/recibos',
+          icono: 'receipt',
+          orden: 2,
+          coincidencia_ruta: 'PREFIX',
+          roles: todosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'entrada',
+          nombre: 'Control de entrada',
+          ruta: '/dashboard/entrada',
+          icono: 'meeting_room',
+          orden: 3,
+          coincidencia_ruta: 'PREFIX',
+          roles: todosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+      ]);
+
+      const grupoReservas = await OpcionMenu.create({
+        codigo: 'reservaciones',
+        nombre: 'Reservación de espacios',
+        ruta: '',
+        icono: 'event_available',
+        orden: 4,
+        coincidencia_ruta: 'PREFIX',
+        roles: todosRoles,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+
+      await OpcionMenu.insertMany([
+        {
+          codigo: 'reservar',
+          nombre: 'Reservar',
+          ruta: '/dashboard/reservaciones/reservar',
+          icono: 'calendar',
+          id_padre: grupoReservas._id,
+          orden: 1,
+          coincidencia_ruta: 'EXACT',
+          roles: todosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'mis_reservas',
+          nombre: 'Mis reservas',
+          ruta: '/dashboard/reservaciones/mis-reservas',
+          icono: 'list_alt',
+          id_padre: grupoReservas._id,
+          orden: 2,
+          coincidencia_ruta: 'EXACT',
+          roles: todosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'areas_comunes',
+          nombre: 'Administración de áreas comunes',
+          ruta: '/dashboard/reservaciones/areas-comunes',
+          icono: 'settings',
+          id_padre: grupoReservas._id,
+          orden: 3,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+      ]);
+
+      const grupoAdmin = await OpcionMenu.create({
+        codigo: 'administracion',
+        nombre: 'Administración',
+        ruta: '',
+        icono: 'admin_panel',
+        orden: 5,
+        coincidencia_ruta: 'PREFIX',
+        roles: adminRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+
+      await OpcionMenu.insertMany([
+        {
+          codigo: 'usuarios',
+          nombre: 'Usuarios',
+          ruta: '/dashboard/usuarios',
+          icono: 'people',
+          id_padre: grupoAdmin._id,
+          orden: 1,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'roles',
+          nombre: 'Roles',
+          ruta: '/dashboard/roles',
+          icono: 'security',
+          id_padre: grupoAdmin._id,
+          orden: 2,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'informe',
+          nombre: 'Informe del edificio',
+          ruta: '/dashboard/administracion/informe',
+          icono: 'assessment',
+          id_padre: grupoAdmin._id,
+          orden: 3,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'cartelera',
+          nombre: 'Cartelera Digital',
+          ruta: '/dashboard/administracion/cartelera',
+          icono: 'campaign',
+          id_padre: grupoAdmin._id,
+          orden: 4,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'formas',
+          nombre: 'Formas',
+          ruta: '/dashboard/administracion/formas',
+          icono: 'description',
+          id_padre: grupoAdmin._id,
+          orden: 5,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'encuestas',
+          nombre: 'Encuestas',
+          ruta: '/dashboard/administracion/encuestas',
+          icono: 'poll',
+          id_padre: grupoAdmin._id,
+          orden: 6,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'soporte',
+          nombre: 'Soporte',
+          ruta: '/dashboard/administracion/soporte',
+          icono: 'support_agent',
+          id_padre: grupoAdmin._id,
+          orden: 7,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+      ]);
     }
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };

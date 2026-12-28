@@ -96,7 +96,11 @@ export default function LoginPage() {
       <Box
         sx={{
           flex: { md: '0 0 46%' },
-          background: 'linear-gradient(155deg, #075785 0%, #053E61 60%, #032B44 100%)',
+          backgroundImage:
+            "linear-gradient(155deg, rgba(7, 87, 133, 0.72) 0%, rgba(5, 62, 97, 0.76) 60%, rgba(3, 43, 68, 0.86) 100%), url('/images/mediterranee.png')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
           color: '#FFFFFF',
           p: { xs: 4, md: 6 },
           display: 'flex',
@@ -121,10 +125,10 @@ export default function LoginPage() {
             CONDOMINIO RESIDENCIAL
           </Typography>
           <Typography variant="h2" sx={{ color: '#FFFFFF', mt: 1, mb: 2, fontSize: { xs: '1.8rem', md: '2.35rem' } }}>
-            Gestión inteligente y reserva de áreas comunes
+            Gestión inteligente Mediterranée Aquasal
           </Typography>
           <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.8)', lineHeight: 1.6 }}>
-            Administra tus reservaciones de piscina, salón social, parrillera y consulta la disponibilidad en tiempo real.
+            Reporta tus pagos y revisa tu estado de cuenta, reserva áreas comunes y gestiona pases de entrada desde una sola app en segundos.
           </Typography>
         </Box>
 

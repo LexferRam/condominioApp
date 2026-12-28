@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -12,6 +12,7 @@ import {
   Collapse,
   Divider,
   Drawer,
+  Skeleton,
   useMediaQuery,
 } from '@mui/material';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
@@ -44,29 +45,66 @@ export const PERMANENT_NAV_QUERY = '@media (min-width:900px) and (min-height:500
 const LOGO_SRC = encodeURI('/images/Logo Mediterráneo Aquasal en Azul y Gris.png');
 const WAVE_SRC = '/images/olas-turquesa.png';
 
-function SidebarContent({ onNavigate }) {
+const ICON_MAP = {
+  home: HomeOutlinedIcon,
+  receipt: ReceiptLongOutlinedIcon,
+  meeting_room: MeetingRoomOutlinedIcon,
+  event_available: EventAvailableOutlinedIcon,
+  calendar: CalendarMonthOutlinedIcon,
+  list_alt: ListAltOutlinedIcon,
+  settings: SettingsOutlinedIcon,
+  admin_panel: AdminPanelSettingsOutlinedIcon,
+  people: PeopleOutlineIcon,
+  security: SecurityOutlinedIcon,
+  assessment: AssessmentOutlinedIcon,
+  campaign: CampaignOutlinedIcon,
+  description: DescriptionOutlinedIcon,
+  poll: PollOutlinedIcon,
+  support_agent: SupportAgentOutlinedIcon,
+};
+
+function renderMenuIcon(icono) {
+  const IconComponent = ICON_MAP[icono] || ListAltOutlinedIcon;
+  return <IconComponent fontSize="small" />;
+}
+
+function isRouteActive(item, pathname) {
+  if (!item?.ruta) return false;
+  return item.coincidencia_ruta === 'PREFIX'
+    ? pathname.startsWith(item.ruta)
+    : pathname === item.ruta;
+}
+
+function SidebarContent({ onNavigate, opciones, loadingMenu }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
-  const isReservacionesActive = pathname.startsWith('/dashboard/reservaciones');
-  const isAdminSectionActive =
-    pathname.startsWith('/dashboard/usuarios')
-    || pathname.startsWith('/dashboard/roles')
-    || pathname.startsWith('/dashboard/administracion');
+  const { logout } = useAuth();
   const shortNav = useMediaQuery('(max-height: 760px)');
-  const adaptedShortNav = useRef(false);
-  const [openReservas, setOpenReservas] = useState(true);
-  const [openAdmin, setOpenAdmin] = useState(true);
+  const [openGroups, setOpenGroups] = useState({});
 
   useEffect(() => {
-    if (isReservacionesActive) setOpenReservas(true);
-    if (isAdminSectionActive) setOpenAdmin(true);
-  }, [isReservacionesActive, isAdminSectionActive]);
+    if (!opciones.length) return;
+    setOpenGroups((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const item of opciones) {
+        if (item.hijos?.length) {
+          const childActive = item.hijos.some((child) => isRouteActive(child, pathname));
+          if (childActive && !next[item._id]) {
+            next[item._id] = true;
+            changed = true;
+          } else if (next[item._id] === undefined) {
+            next[item._id] = childActive || !shortNav;
+            changed = true;
+          }
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [opciones, pathname, shortNav]);
 
-  useEffect(() => {
-    if (!shortNav || adaptedShortNav.current || isReservacionesActive) return;
-    adaptedShortNav.current = true;
-    setOpenReservas(false);
-  }, [shortNav, isReservacionesActive]);
+  const toggleGroup = (id) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+  };
 
   const compactItem = {
     '@media (max-height: 760px)': {
@@ -131,276 +169,136 @@ function SidebarContent({ onNavigate }) {
           },
         }}
       >
-      <Box sx={{ textAlign: 'center', mb: 2.25, px: 0.5, '@media (max-height: 760px)': { mb: 1 } }}>
+        <Box sx={{ textAlign: 'center', mb: 2.25, px: 0.5, '@media (max-height: 760px)': { mb: 1 } }}>
+          <Box
+            component="img"
+            src={LOGO_SRC}
+            alt="Méditerranée Aquasal"
+            sx={{
+              width: '100%',
+              maxWidth: 198,
+              height: 'auto',
+              display: 'block',
+              mx: 'auto',
+              filter: 'brightness(0) invert(1)',
+              userSelect: 'none',
+              '@media (max-height: 760px)': { maxWidth: 132, maxHeight: 52 },
+            }}
+          />
+        </Box>
+
         <Box
-          component="img"
-          src={LOGO_SRC}
-          alt="Méditerranée Aquasal"
           sx={{
-            width: '100%',
-            maxWidth: 198,
-            height: 'auto',
-            display: 'block',
-            mx: 'auto',
-            filter: 'brightness(0) invert(1)',
-            userSelect: 'none',
-            '@media (max-height: 760px)': { maxWidth: 132, maxHeight: 52 },
+            height: '1px',
+            mx: 1,
+            mb: 2.25,
+            bgcolor: 'rgba(255,255,255,0.55)',
           }}
         />
-      </Box>
 
-      <Box
-        sx={{
-          height: '1px',
-          mx: 1,
-          mb: 2.25,
-          bgcolor: 'rgba(255,255,255,0.55)',
-        }}
-      />
-
-      <List
-        component="nav"
-        sx={{
-          px: 0.5,
-          '@media (max-height: 760px)': {
-            '& .MuiListItemText-primary': {
-              whiteSpace: 'nowrap',
-              fontSize: '0.84rem !important',
-            },
-          },
-        }}
-      >
-        <ListItemButton
-          component={Link}
-          href="/dashboard"
-          onClick={onNavigate}
-          sx={pathname === '/dashboard' ? activePillStyle : defaultItemStyle}
-        >
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <HomeOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Inicio"
-            primaryTypographyProps={{ fontSize: '0.94rem', fontWeight: pathname === '/dashboard' ? 700 : 500 }}
-          />
-        </ListItemButton>
-
-        <ListItemButton
-          component={Link}
-          href="/dashboard/recibos"
-          onClick={onNavigate}
-          sx={pathname.startsWith('/dashboard/recibos') ? activePillStyle : defaultItemStyle}
-        >
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <ReceiptLongOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Recibos"
-            primaryTypographyProps={{
-              fontSize: '0.94rem',
-              fontWeight: pathname.startsWith('/dashboard/recibos') ? 700 : 500,
-            }}
-          />
-        </ListItemButton>
-
-        <ListItemButton
-          component={Link}
-          href="/dashboard/entrada"
-          onClick={onNavigate}
-          sx={pathname.startsWith('/dashboard/entrada') ? activePillStyle : defaultItemStyle}
-        >
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <MeetingRoomOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Control de entrada"
-            primaryTypographyProps={{
-              fontSize: '0.94rem',
-              fontWeight: pathname.startsWith('/dashboard/entrada') ? 700 : 500,
-            }}
-          />
-        </ListItemButton>
-
-        <ListItemButton
-          onClick={() => setOpenReservas((prev) => !prev)}
+        <List
+          component="nav"
           sx={{
-            ...defaultItemStyle,
-            mt: 0.5,
-            bgcolor: isReservacionesActive && !openReservas ? 'rgba(255,255,255,0.14)' : 'transparent',
+            px: 0.5,
+            '@media (max-height: 760px)': {
+              '& .MuiListItemText-primary': {
+                whiteSpace: 'nowrap',
+                fontSize: '0.84rem !important',
+              },
+            },
           }}
         >
-          <ListItemIcon sx={{ minWidth: 38 }}>
-            <EventAvailableOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Reservación de espacios"
-            primaryTypographyProps={{ fontSize: '0.92rem', fontWeight: 600 }}
-          />
-          {openReservas ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
-        </ListItemButton>
-
-        <Collapse in={openReservas} timeout="auto" unmountOnExit>
-          <List component="div" disablePadding sx={{ pl: 1.5, mt: 0.5 }}>
-            <ListItemButton
-              component={Link}
-              href="/dashboard/reservaciones/reservar"
-              onClick={onNavigate}
-              sx={
-                pathname === '/dashboard/reservaciones/reservar'
-                  ? { ...activePillStyle, mb: 0.5 }
-                  : defaultItemStyle
-              }
-            >
-              <ListItemIcon sx={{ minWidth: 34 }}>
-                <CalendarMonthOutlinedIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText
-                primary="Reservar"
-                primaryTypographyProps={{
-                  fontSize: '0.9rem',
-                  fontWeight: pathname === '/dashboard/reservaciones/reservar' ? 700 : 500,
-                }}
-              />
-            </ListItemButton>
-
-            <ListItemButton
-              component={Link}
-              href="/dashboard/reservaciones/mis-reservas"
-              onClick={onNavigate}
-              sx={
-                pathname === '/dashboard/reservaciones/mis-reservas'
-                  ? { ...activePillStyle, mb: 0.5 }
-                  : defaultItemStyle
-              }
-            >
-              <ListItemIcon sx={{ minWidth: 34 }}>
-                <ListAltOutlinedIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText
-                primary="Mis reservas"
-                primaryTypographyProps={{
-                  fontSize: '0.9rem',
-                  fontWeight: pathname === '/dashboard/reservaciones/mis-reservas' ? 700 : 500,
-                }}
-              />
-            </ListItemButton>
-
-            {(!user || user.rol === 'ADMINISTRADOR') && (
-              <ListItemButton
-                component={Link}
-                href="/dashboard/reservaciones/areas-comunes"
-                onClick={onNavigate}
-                sx={
-                  pathname === '/dashboard/reservaciones/areas-comunes'
-                    ? { ...activePillStyle, mb: 0.5 }
-                    : defaultItemStyle
-                }
-              >
-                <ListItemIcon sx={{ minWidth: 34 }}>
-                  <SettingsOutlinedIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Administración de áreas comunes"
-                  primaryTypographyProps={{
-                    fontSize: '0.88rem',
-                    lineHeight: 1.25,
-                    fontWeight: pathname === '/dashboard/reservaciones/areas-comunes' ? 700 : 500,
-                  }}
+          {loadingMenu ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              {[1, 2, 3, 4].map((n) => (
+                <Skeleton
+                  key={n}
+                  variant="rounded"
+                  height={40}
+                  sx={{ borderRadius: '14px', bgcolor: 'rgba(255,255,255,0.12)' }}
                 />
-              </ListItemButton>
-            )}
-          </List>
-        </Collapse>
+              ))}
+            </Box>
+          ) : (
+            opciones.map((item) => {
+              const hasChildren = Boolean(item.hijos && item.hijos.length > 0);
 
-        {user?.rol === 'ADMINISTRADOR' && (
-          <>
-            <ListItemButton
-              onClick={() => setOpenAdmin((prev) => !prev)}
-              sx={{
-                ...defaultItemStyle,
-                mt: 0.5,
-                bgcolor: isAdminSectionActive && !openAdmin ? 'rgba(255,255,255,0.14)' : 'transparent',
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 38 }}>
-                <AdminPanelSettingsOutlinedIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText
-                primary="Administración"
-                primaryTypographyProps={{ fontSize: '0.92rem', fontWeight: 600 }}
-              />
-              {openAdmin ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
-            </ListItemButton>
-
-            <Collapse in={openAdmin} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding sx={{ pl: 1.5, mt: 0.5 }}>
-                <ListItemButton
-                  component={Link}
-                  href="/dashboard/usuarios"
-                  onClick={onNavigate}
-                  sx={pathname === '/dashboard/usuarios' ? { ...activePillStyle, mb: 0.5 } : defaultItemStyle}
-                >
-                  <ListItemIcon sx={{ minWidth: 34 }}>
-                    <PeopleOutlineIcon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary="Usuarios"
-                    primaryTypographyProps={{
-                      fontSize: '0.9rem',
-                      fontWeight: pathname === '/dashboard/usuarios' ? 700 : 500,
-                    }}
-                  />
-                </ListItemButton>
-
-                <ListItemButton
-                  component={Link}
-                  href="/dashboard/roles"
-                  onClick={onNavigate}
-                  sx={pathname === '/dashboard/roles' ? { ...activePillStyle, mb: 0.5 } : defaultItemStyle}
-                >
-                  <ListItemIcon sx={{ minWidth: 34 }}>
-                    <SecurityOutlinedIcon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary="Roles"
-                    primaryTypographyProps={{
-                      fontSize: '0.9rem',
-                      fontWeight: pathname === '/dashboard/roles' ? 700 : 500,
-                    }}
-                  />
-                </ListItemButton>
-
-                {[
-                  ['/dashboard/administracion/informe', 'Informe del edificio', AssessmentOutlinedIcon],
-                  ['/dashboard/administracion/cartelera', 'Cartelera Digital', CampaignOutlinedIcon],
-                  ['/dashboard/administracion/formas', 'Formas', DescriptionOutlinedIcon],
-                  ['/dashboard/administracion/encuestas', 'Encuestas', PollOutlinedIcon],
-                  ['/dashboard/administracion/soporte', 'Soporte', SupportAgentOutlinedIcon],
-                ].map(([href, label, Icon]) => (
+              if (!hasChildren) {
+                const active = isRouteActive(item, pathname);
+                return (
                   <ListItemButton
-                    key={href}
+                    key={item._id}
                     component={Link}
-                    href={href}
+                    href={item.ruta || '/dashboard'}
                     onClick={onNavigate}
-                    sx={pathname === href ? { ...activePillStyle, mb: 0.5 } : defaultItemStyle}
+                    sx={active ? activePillStyle : defaultItemStyle}
                   >
-                    <ListItemIcon sx={{ minWidth: 34 }}>
-                      <Icon fontSize="small" />
-                    </ListItemIcon>
+                    <ListItemIcon sx={{ minWidth: 38 }}>{renderMenuIcon(item.icono)}</ListItemIcon>
                     <ListItemText
-                      primary={label}
+                      primary={item.nombre}
                       primaryTypographyProps={{
-                        fontSize: '0.9rem',
-                        fontWeight: pathname === href ? 700 : 500,
+                        fontSize: '0.94rem',
+                        fontWeight: active ? 700 : 500,
                       }}
                     />
                   </ListItemButton>
-                ))}
-              </List>
-            </Collapse>
-          </>
-        )}
-      </List>
+                );
+              }
+
+              const isGroupActive = item.hijos.some((child) => isRouteActive(child, pathname));
+              const isOpen = openGroups[item._id] ?? !shortNav;
+
+              return (
+                <Box key={item._id}>
+                  <ListItemButton
+                    onClick={() => toggleGroup(item._id)}
+                    sx={{
+                      ...defaultItemStyle,
+                      mt: 0.5,
+                      bgcolor: isGroupActive && !isOpen ? 'rgba(255,255,255,0.14)' : 'transparent',
+                    }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 38 }}>{renderMenuIcon(item.icono)}</ListItemIcon>
+                    <ListItemText
+                      primary={item.nombre}
+                      primaryTypographyProps={{ fontSize: '0.92rem', fontWeight: 600 }}
+                    />
+                    {isOpen ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+                  </ListItemButton>
+
+                  <Collapse in={isOpen} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding sx={{ pl: 1.5, mt: 0.5 }}>
+                      {item.hijos.map((child) => {
+                        const childActive = isRouteActive(child, pathname);
+                        return (
+                          <ListItemButton
+                            key={child._id}
+                            component={Link}
+                            href={child.ruta || '/dashboard'}
+                            onClick={onNavigate}
+                            sx={childActive ? { ...activePillStyle, mb: 0.5 } : defaultItemStyle}
+                          >
+                            <ListItemIcon sx={{ minWidth: 34 }}>
+                              {renderMenuIcon(child.icono)}
+                            </ListItemIcon>
+                            <ListItemText
+                              primary={child.nombre}
+                              primaryTypographyProps={{
+                                fontSize: '0.9rem',
+                                lineHeight: 1.25,
+                                fontWeight: childActive ? 700 : 500,
+                              }}
+                            />
+                          </ListItemButton>
+                        );
+                      })}
+                    </List>
+                  </Collapse>
+                </Box>
+              );
+            })
+          )}
+        </List>
       </Box>
 
       <Box
@@ -421,7 +319,12 @@ function SidebarContent({ onNavigate }) {
         <Divider sx={{ borderColor: 'rgba(255,255,255,0.16)', mb: 1 }} />
 
         <List sx={{ px: 0.5, py: 0 }}>
-          <ListItemButton component={Link} href="/dashboard/reservaciones/reservar" onClick={onNavigate} sx={defaultItemStyle}>
+          <ListItemButton
+            component={Link}
+            href="/dashboard/reservaciones/reservar"
+            onClick={onNavigate}
+            sx={defaultItemStyle}
+          >
             <ListItemIcon sx={{ minWidth: 38 }}>
               <HelpOutlineOutlinedIcon fontSize="small" />
             </ListItemIcon>
@@ -465,6 +368,33 @@ function SidebarContent({ onNavigate }) {
 }
 
 export default function Sidebar({ mobileOpen, onMobileClose }) {
+  const { user } = useAuth();
+  const [opciones, setOpciones] = useState([]);
+  const [loadingMenu, setLoadingMenu] = useState(true);
+
+  const fetchOpciones = useCallback(async () => {
+    setLoadingMenu(true);
+    try {
+      const res = await fetch('/api/opciones-menu', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok) {
+          setOpciones(data.opciones || []);
+        }
+      }
+    } catch (err) {
+      console.error('Error cargando menú:', err);
+    } finally {
+      setLoadingMenu(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchOpciones();
+    }
+  }, [user, fetchOpciones]);
+
   return (
     <Box
       component="nav"
@@ -491,7 +421,11 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
           },
         }}
       >
-        <SidebarContent onNavigate={onMobileClose} />
+        <SidebarContent
+          onNavigate={onMobileClose}
+          opciones={opciones}
+          loadingMenu={loadingMenu}
+        />
       </Drawer>
 
       <Drawer
@@ -509,7 +443,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
           },
         }}
       >
-        <SidebarContent />
+        <SidebarContent opciones={opciones} loadingMenu={loadingMenu} />
       </Drawer>
     </Box>
   );
