@@ -115,7 +115,7 @@ export default function LoginPage() {
               mediterranée
             </Typography>
             <Typography variant="caption" sx={{ color: '#BAE6FD', fontStyle: 'italic', letterSpacing: '0.1em' }}>
-              aquasal
+              aguasal
             </Typography>
           </Box>
         </Box>
@@ -125,7 +125,7 @@ export default function LoginPage() {
             CONDOMINIO RESIDENCIAL
           </Typography>
           <Typography variant="h2" sx={{ color: '#FFFFFF', mt: 1, mb: 2, fontSize: { xs: '1.8rem', md: '2.35rem' } }}>
-            Gestión inteligente Mediterranée Aquasal
+            Gestión inteligente Mediterranée Aguasal
           </Typography>
           <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.8)', lineHeight: 1.6 }}>
             Reporta tus pagos y revisa tu estado de cuenta, reserva áreas comunes y gestiona pases de entrada desde una sola app en segundos.
@@ -133,7 +133,7 @@ export default function LoginPage() {
         </Box>
 
         <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)' }}>
-          © 2026 Condominio Residencial Mediterranée Aquasal
+          © 2026 Condominio Residencial Mediterranée Aguasal
         </Typography>
       </Box>
 

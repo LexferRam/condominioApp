@@ -173,7 +173,7 @@ function SidebarContent({ onNavigate, opciones, loadingMenu }) {
           <Box
             component="img"
             src={LOGO_SRC}
-            alt="Méditerranée Aquasal"
+            alt="Méditerranée Aguasal"
             sx={{
               width: '100%',
               maxWidth: 198,

@@ -19,9 +19,9 @@ export async function ensureBaseData() {
     let condominio = await Condominio.findOne({ rif: 'J-40123456-0' });
     if (!condominio) {
       condominio = await Condominio.create({
-        nombre: 'Condominio Residencial Mediterranée Aquasal',
+        nombre: 'Condominio Residencial Mediterranée Aguasal',
         rif: 'J-40123456-0',
-        direccion: 'Av. Costanera Sur, Sector Aquasal, Higuerote',
+        direccion: 'Av. Costanera Sur, Sector Aguasal, Higuerote',
         moneda_base: 'USD',
         moneda_secundaria: 'VES',
         dia_corte: 1,

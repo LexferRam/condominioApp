@@ -9,7 +9,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: 'Mediterranée Aquasal | Gestión de Condominio',
+  title: 'Mediterranée Aguasal | Gestión de Condominio',
   description: 'Plataforma residencial para gestión de condominio y reservación de áreas comunes',
 };
 

@@ -1,9 +1,9 @@
 export const APARTAMENTO = 'Apto. 3-B';
 
 export const CONDOMINIO_AVISO = {
-  nombre: 'Condominio Residencial Mediterranée Aquasal',
+  nombre: 'Condominio Residencial Mediterranée Aguasal',
   rif: 'J-40123456-0',
-  direccion: 'Av. Costanera Sur, Sector Aquasal, Higuerote',
+  direccion: 'Av. Costanera Sur, Sector Aguasal, Higuerote',
 };
 
 const ALICUOTA = 2.5;
