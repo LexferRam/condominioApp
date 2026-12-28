@@ -429,6 +429,27 @@ export async function ensureBaseData() {
       ]);
     }
 
+    const existeControlRecibos = await OpcionMenu.exists({ codigo: 'control_recibos' });
+    if (!existeControlRecibos) {
+      const grupoAdminDoc = await OpcionMenu.findOne({ codigo: 'administracion' })
+        .select('_id')
+        .lean();
+      const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
+      await OpcionMenu.create({
+        codigo: 'control_recibos',
+        nombre: 'Control de recibos',
+        ruta: '/dashboard/recibos/control',
+        icono: 'receipt',
+        id_padre: grupoAdminDoc?._id || null,
+        orden: 8,
+        coincidencia_ruta: 'EXACT',
+        roles: adminRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    }
+
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();
 
