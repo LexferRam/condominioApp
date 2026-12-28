@@ -253,11 +253,24 @@ export async function ensureBaseData() {
           actualizado_por: 'SEED',
         },
         {
+          codigo: 'cartelera',
+          nombre: 'Cartelera Digital',
+          ruta: '/dashboard/administracion/cartelera',
+          icono: 'campaign',
+          id_padre: null,
+          orden: 3,
+          coincidencia_ruta: 'EXACT',
+          roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
           codigo: 'entrada',
           nombre: 'Control de entrada',
           ruta: '/dashboard/entrada',
           icono: 'meeting_room',
-          orden: 3,
+          orden: 4,
           coincidencia_ruta: 'PREFIX',
           roles: todosRoles,
           estatus: 'ACTIVO',
@@ -271,7 +284,7 @@ export async function ensureBaseData() {
         nombre: 'Reservación de espacios',
         ruta: '',
         icono: 'event_available',
-        orden: 4,
+        orden: 5,
         coincidencia_ruta: 'PREFIX',
         roles: todosRoles,
         estatus: 'ACTIVO',
@@ -326,7 +339,7 @@ export async function ensureBaseData() {
         nombre: 'Administración',
         ruta: '',
         icono: 'admin_panel',
-        orden: 5,
+        orden: 6,
         coincidencia_ruta: 'PREFIX',
         roles: adminRol,
         estatus: 'ACTIVO',
@@ -368,19 +381,6 @@ export async function ensureBaseData() {
           icono: 'assessment',
           id_padre: grupoAdmin._id,
           orden: 3,
-          coincidencia_ruta: 'EXACT',
-          roles: adminRol,
-          estatus: 'ACTIVO',
-          creado_por: 'SEED',
-          actualizado_por: 'SEED',
-        },
-        {
-          codigo: 'cartelera',
-          nombre: 'Cartelera Digital',
-          ruta: '/dashboard/administracion/cartelera',
-          icono: 'campaign',
-          id_padre: grupoAdmin._id,
-          orden: 4,
           coincidencia_ruta: 'EXACT',
           roles: adminRol,
           estatus: 'ACTIVO',
@@ -449,6 +449,15 @@ export async function ensureBaseData() {
         actualizado_por: 'SEED',
       });
     }
+
+    // Asegurar que Cartelera Digital esté a nivel superior (mismo nivel que Recibos)
+    await OpcionMenu.updateOne(
+      { codigo: 'cartelera', id_padre: { $ne: null } },
+      { $set: { id_padre: null, orden: 3 } }
+    );
+    await OpcionMenu.updateOne({ codigo: 'entrada', orden: 3 }, { $set: { orden: 4 } });
+    await OpcionMenu.updateOne({ codigo: 'reservaciones', orden: 4 }, { $set: { orden: 5 } });
+    await OpcionMenu.updateOne({ codigo: 'administracion', orden: 5 }, { $set: { orden: 6 } });
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();

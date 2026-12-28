@@ -13,7 +13,6 @@ import {
   Divider,
   Drawer,
   Skeleton,
-  useMediaQuery,
 } from '@mui/material';
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
@@ -78,7 +77,6 @@ function isRouteActive(item, pathname) {
 function SidebarContent({ onNavigate, opciones, loadingMenu }) {
   const pathname = usePathname();
   const { logout } = useAuth();
-  const shortNav = useMediaQuery('(max-height: 760px)');
   const [openGroups, setOpenGroups] = useState({});
 
   useEffect(() => {
@@ -93,17 +91,17 @@ function SidebarContent({ onNavigate, opciones, loadingMenu }) {
             next[item._id] = true;
             changed = true;
           } else if (next[item._id] === undefined) {
-            next[item._id] = childActive || !shortNav;
+            next[item._id] = false;
             changed = true;
           }
         }
       }
       return changed ? next : prev;
     });
-  }, [opciones, pathname, shortNav]);
+  }, [opciones, pathname]);
 
   const toggleGroup = (id) => {
-    setOpenGroups((prev) => ({ ...prev, [id]: !(prev[id] ?? true) }));
+    setOpenGroups((prev) => ({ ...prev, [id]: !(prev[id] ?? false) }));
   };
 
   const compactItem = {
@@ -246,7 +244,7 @@ function SidebarContent({ onNavigate, opciones, loadingMenu }) {
               }
 
               const isGroupActive = item.hijos.some((child) => isRouteActive(child, pathname));
-              const isOpen = openGroups[item._id] ?? !shortNav;
+              const isOpen = Boolean(openGroups[item._id]);
 
               return (
                 <Box key={item._id}>

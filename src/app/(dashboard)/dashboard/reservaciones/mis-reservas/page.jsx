@@ -28,19 +28,35 @@ import PageHeroBanner from '@/components/layout/PageHeroBanner';
 
 export default function MisReservasPage() {
   const [reservas, setReservas] = useState([]);
-  const [filtro, setFiltro] = useState('TODAS');
+  const [filtro, setFiltro] = useState('CONFIRMADA');
   const [loading, setLoading] = useState(true);
   const [confirmCancel, setConfirmCancel] = useState(null);
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
 
+  const hoy = new Date();
+  const sysdate = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
   const fetchMisReservas = useCallback(async (estatusFiltro) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/reservaciones?mis=true&estatus=${estatusFiltro}`, {
+      const esHistorial = estatusFiltro === 'HISTORIAL';
+      const url = esHistorial
+        ? '/api/reservaciones?mis=true&estatus=TODAS&incluirPasadas=true'
+        : `/api/reservaciones?mis=true&estatus=${estatusFiltro}`;
+      const res = await fetch(url, {
         cache: 'no-store',
       });
       const data = await res.json();
-      if (data.ok) setReservas(data.reservaciones || []);
+      if (data.ok) {
+        const lista = data.reservaciones || [];
+        if (esHistorial) {
+          setReservas(lista);
+        } else {
+          const h = new Date();
+          const fechaActual = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+          setReservas(lista.filter((r) => (r.fecha_reserva || '') >= fechaActual));
+        }
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -90,9 +106,9 @@ export default function MisReservasPage() {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <Tabs value={filtro} onChange={(_, val) => setFiltro(val)} sx={{ bgcolor: '#FFFFFF', borderRadius: 3, px: 1, border: '1px solid #E2E8F0' }}>
-          <Tab label="Todas" value="TODAS" />
           <Tab label="Confirmadas" value="CONFIRMADA" />
           <Tab label="Canceladas" value="CANCELADA" />
+          <Tab label="Historial de reservas" value="HISTORIAL" />
         </Tabs>
         {/* <Button component={Link} href="/dashboard/reservaciones/reservar" variant="contained" startIcon={<AddIcon />}>
           Nueva reserva
@@ -148,7 +164,7 @@ export default function MisReservasPage() {
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, alignSelf: { xs: 'flex-end', sm: 'center' } }}>
                   <Chip label={r.estatus} size="small" sx={{ ...getChipStyle(r.estatus), fontWeight: 700 }} />
-                  {r.estatus !== 'CANCELADA' && (
+                  {r.estatus !== 'CANCELADA' && (r.fecha_reserva || '') >= sysdate && (
                     <Button size="small" color="error" variant="outlined" startIcon={<CancelOutlinedIcon />} onClick={() => setConfirmCancel(r)}>
                       Cancelar
                     </Button>

@@ -14,6 +14,7 @@ import {
   MenuItem,
   Divider,
   Chip,
+  useScrollTrigger,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
@@ -21,12 +22,13 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import { useAuth } from '@/context/AuthContext';
 import { useRecibos } from '@/context/RecibosContext';
-import { DRAWER_WIDTH, PERMANENT_NAV_QUERY } from './Sidebar';
+import { PERMANENT_NAV_QUERY } from './Sidebar';
 
 export default function Topbar({ onMenuClick }) {
   const { user, logout } = useAuth();
   const { noLeidas } = useRecibos();
   const [anchorEl, setAnchorEl] = useState(null);
+  const isScrolled = useScrollTrigger({ disableHysteresis: true, threshold: 4 });
 
   const initials = user
     ? `${user.nombres?.[0] || ''}${user.apellidos?.[0] || ''}`.toUpperCase()
@@ -40,14 +42,11 @@ export default function Topbar({ onMenuClick }) {
       sx={{
         width: '100%',
         ml: 0,
-        bgcolor: '#FFFFFF',
-        [PERMANENT_NAV_QUERY]: {
-          width: `calc(100% - ${DRAWER_WIDTH}px)`,
-          ml: `${DRAWER_WIDTH}px`,
-          bgcolor: 'transparent',
-        },
+        bgcolor: isScrolled ? '#FFFFFF' : 'transparent',
         backgroundImage: 'none',
-        borderBottom: 'none',
+        borderBottom: isScrolled ? '1px solid rgba(226, 232, 240, 0.9)' : 'none',
+        boxShadow: isScrolled ? '0 4px 16px rgba(15, 41, 66, 0.06)' : 'none',
+        transition: 'background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
         color: 'text.primary',
       }}
     >
