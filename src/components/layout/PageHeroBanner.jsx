@@ -2,7 +2,12 @@
 
 import { Box, Typography } from '@mui/material';
 
-export default function PageHeroBanner({ title, subtitle, imageUrl = '/images/hero-condominio.svg' }) {
+export default function PageHeroBanner({
+  title,
+  subtitle,
+  imageUrl = '/images/bannerReservas.jpeg',
+  fullImage = false,
+}) {
   return (
     <Box
       sx={{
@@ -12,12 +17,15 @@ export default function PageHeroBanner({ title, subtitle, imageUrl = '/images/he
         bgcolor: '#FFFFFF',
         border: '1px solid rgba(226, 232, 240, 0.9)',
         boxShadow: '0 6px 24px rgba(15, 41, 66, 0.04)',
-        minHeight: { xs: 135, md: 170 },
+        minHeight: fullImage ? { xs: 170, md: 230 } : { xs: 135, md: 170 },
         mb: 3.5,
         display: 'flex',
         alignItems: 'center',
-        backgroundImage: `linear-gradient(95deg, #FFFFFF 0%, rgba(255,255,255,0.97) 46%, rgba(224,242,254,0.28) 100%), url(${imageUrl})`,
-        backgroundSize: 'cover',
+        backgroundImage: fullImage
+          ? `linear-gradient(90deg, #FFFFFF 0%, rgba(255,255,255,0.94) 38%, rgba(255,255,255,0.22) 60%, rgba(255,255,255,0) 78%), url(${imageUrl})`
+          : `linear-gradient(95deg, #FFFFFF 0%, rgba(255,255,255,0.97) 46%, rgba(224,242,254,0.28) 100%), url(${imageUrl})`,
+        backgroundSize: fullImage ? 'contain' : 'cover',
+        backgroundRepeat: 'no-repeat',
         backgroundPosition: 'right center',
       }}
     >
