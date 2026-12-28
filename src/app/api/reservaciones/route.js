@@ -24,6 +24,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const mis = searchParams.get('mis') === 'true';
     const incluirPasadas = searchParams.get('incluirPasadas') === 'true';
+    const soloPasadas = searchParams.get('soloPasadas') === 'true';
     const mes = searchParams.get('mes');
     const fecha = searchParams.get('fecha');
     const estatus = searchParams.get('estatus');
@@ -35,10 +36,14 @@ export async function GET(request) {
       query.fecha_reserva = fecha;
     } else if (mes) {
       query.fecha_reserva = { $regex: `^${mes}` };
-    } else if (mis && !incluirPasadas) {
+    } else if (mis) {
       const hoy = new Date();
       const sysdate = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-      query.fecha_reserva = { $gte: sysdate };
+      if (soloPasadas) {
+        query.fecha_reserva = { $lt: sysdate };
+      } else if (!incluirPasadas) {
+        query.fecha_reserva = { $gte: sysdate };
+      }
     }
     if (estatus && estatus !== 'TODAS') query.estatus = estatus;
 

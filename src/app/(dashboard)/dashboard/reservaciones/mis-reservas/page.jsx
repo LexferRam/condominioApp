@@ -40,20 +40,27 @@ export default function MisReservasPage() {
     setLoading(true);
     try {
       const esHistorial = estatusFiltro === 'HISTORIAL';
+      const esCanceladas = estatusFiltro === 'CANCELADA';
       const url = esHistorial
-        ? '/api/reservaciones?mis=true&estatus=TODAS&incluirPasadas=true'
-        : `/api/reservaciones?mis=true&estatus=${estatusFiltro}`;
+        ? '/api/reservaciones?mis=true&estatus=CONFIRMADA&soloPasadas=true'
+        : esCanceladas
+          ? '/api/reservaciones?mis=true&estatus=CANCELADA&incluirPasadas=true'
+          : `/api/reservaciones?mis=true&estatus=${estatusFiltro}`;
       const res = await fetch(url, {
         cache: 'no-store',
       });
       const data = await res.json();
       if (data.ok) {
         const lista = data.reservaciones || [];
+        const h = new Date();
+        const fechaActual = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
         if (esHistorial) {
-          setReservas(lista);
+          setReservas(
+            lista.filter((r) => r.estatus === 'CONFIRMADA' && (r.fecha_reserva || '') < fechaActual)
+          );
+        } else if (esCanceladas) {
+          setReservas(lista.filter((r) => r.estatus === 'CANCELADA'));
         } else {
-          const h = new Date();
-          const fechaActual = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
           setReservas(lista.filter((r) => (r.fecha_reserva || '') >= fechaActual));
         }
       }
