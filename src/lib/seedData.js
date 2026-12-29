@@ -240,6 +240,11 @@ export async function ensureBaseData() {
       rolesMap['VIGILANCIA']?._id,
       rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
     ].filter(Boolean);
+    const controlGroupRoles = [
+      rolesMap['ADMINISTRADOR']?._id,
+      rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
+      rolesMap['VIGILANCIA']?._id,
+    ].filter(Boolean);
 
     const opcionesCount = await OpcionMenu.countDocuments();
     if (opcionesCount === 0) {
@@ -269,19 +274,6 @@ export async function ensureBaseData() {
           actualizado_por: 'SEED',
         },
         {
-          codigo: 'control_recibos',
-          nombre: 'Control de recibos',
-          ruta: '/dashboard/recibos/control',
-          icono: 'receipt',
-          id_padre: null,
-          orden: 3,
-          coincidencia_ruta: 'EXACT',
-          roles: adminControlRecibosRoles,
-          estatus: 'ACTIVO',
-          creado_por: 'SEED',
-          actualizado_por: 'SEED',
-        },
-        {
           codigo: 'cartelera',
           nombre: 'Cartelera Digital',
           ruta: '/dashboard/administracion/cartelera',
@@ -295,18 +287,6 @@ export async function ensureBaseData() {
           actualizado_por: 'SEED',
         },
         {
-          codigo: 'entrada',
-          nombre: 'Control de entrada',
-          ruta: '/dashboard/entrada',
-          icono: 'meeting_room',
-          orden: 5,
-          coincidencia_ruta: 'PREFIX',
-          roles: entradaRoles,
-          estatus: 'ACTIVO',
-          creado_por: 'SEED',
-          actualizado_por: 'SEED',
-        },
-        {
           codigo: 'pase_digital',
           nombre: 'Solicitar pase digital',
           ruta: '/dashboard/pase-digital',
@@ -314,6 +294,48 @@ export async function ensureBaseData() {
           orden: 5,
           coincidencia_ruta: 'PREFIX',
           roles: propietarioRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+      ]);
+
+      const grupoControl = await OpcionMenu.create({
+        codigo: 'control',
+        nombre: 'Control',
+        ruta: '',
+        icono: 'settings',
+        orden: 3,
+        coincidencia_ruta: 'PREFIX',
+        roles: controlGroupRoles,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+
+      await OpcionMenu.insertMany([
+        {
+          codigo: 'control_recibos',
+          nombre: 'Control de recibos',
+          ruta: '/dashboard/recibos/control',
+          icono: 'receipt',
+          id_padre: grupoControl._id,
+          orden: 1,
+          coincidencia_ruta: 'EXACT',
+          roles: adminControlRecibosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'entrada',
+          nombre: 'Accesos a la Residencias',
+          ruta: '/dashboard/entrada',
+          icono: 'meeting_room',
+          id_padre: grupoControl._id,
+          orden: 2,
+          coincidencia_ruta: 'PREFIX',
+          roles: entradaRoles,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -470,6 +492,29 @@ export async function ensureBaseData() {
       ]);
     }
 
+    // Grupo Control con Control de recibos y Control de entrada anidados
+    let grupoControlDoc = await OpcionMenu.findOne({ codigo: 'control' });
+    if (!grupoControlDoc) {
+      grupoControlDoc = await OpcionMenu.create({
+        codigo: 'control',
+        nombre: 'Control',
+        ruta: '',
+        icono: 'settings',
+        id_padre: null,
+        orden: 3,
+        coincidencia_ruta: 'PREFIX',
+        roles: controlGroupRoles,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    } else {
+      await OpcionMenu.updateOne(
+        { _id: grupoControlDoc._id },
+        { $set: { nombre: 'Control', id_padre: null, orden: 3, roles: controlGroupRoles } }
+      );
+    }
+
     const existeControlRecibos = await OpcionMenu.exists({ codigo: 'control_recibos' });
     if (!existeControlRecibos) {
       await OpcionMenu.create({
@@ -477,8 +522,8 @@ export async function ensureBaseData() {
         nombre: 'Control de recibos',
         ruta: '/dashboard/recibos/control',
         icono: 'receipt',
-        id_padre: null,
-        orden: 3,
+        id_padre: grupoControlDoc._id,
+        orden: 1,
         coincidencia_ruta: 'EXACT',
         roles: adminControlRecibosRoles,
         estatus: 'ACTIVO',
@@ -488,7 +533,7 @@ export async function ensureBaseData() {
     } else {
       await OpcionMenu.updateOne(
         { codigo: 'control_recibos' },
-        { $set: { id_padre: null, orden: 3, roles: adminControlRecibosRoles } }
+        { $set: { id_padre: grupoControlDoc._id, orden: 1, roles: adminControlRecibosRoles } }
       );
     }
 
@@ -523,7 +568,7 @@ export async function ensureBaseData() {
     );
     await OpcionMenu.updateOne(
       { codigo: 'entrada' },
-      { $set: { orden: 5, roles: entradaRoles } }
+      { $set: { id_padre: grupoControlDoc._id, orden: 2, roles: entradaRoles } }
     );
     const existePaseDigital = await OpcionMenu.exists({ codigo: 'pase_digital' });
     if (!existePaseDigital) {
