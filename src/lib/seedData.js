@@ -222,11 +222,16 @@ export async function ensureBaseData() {
     }
 
     // 6. Opciones de menú del Sidebar por rol
+    const todosRoles = Object.values(rolesMap).map((r) => r._id);
+    const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
+    const propietarioRol = rolesMap['PROPIETARIO']?._id ? [rolesMap['PROPIETARIO']._id] : [];
+    const adminControlRecibosRoles = [
+      rolesMap['ADMINISTRADOR']?._id,
+      rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
+    ].filter(Boolean);
+
     const opcionesCount = await OpcionMenu.countDocuments();
     if (opcionesCount === 0) {
-      const todosRoles = Object.values(rolesMap).map((r) => r._id);
-      const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
-
       await OpcionMenu.insertMany([
         {
           codigo: 'inicio',
@@ -247,7 +252,20 @@ export async function ensureBaseData() {
           icono: 'receipt',
           orden: 2,
           coincidencia_ruta: 'PREFIX',
-          roles: todosRoles,
+          roles: propietarioRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'control_recibos',
+          nombre: 'Control de recibos',
+          ruta: '/dashboard/recibos/control',
+          icono: 'receipt',
+          id_padre: null,
+          orden: 3,
+          coincidencia_ruta: 'EXACT',
+          roles: adminControlRecibosRoles,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -258,7 +276,7 @@ export async function ensureBaseData() {
           ruta: '/dashboard/administracion/cartelera',
           icono: 'campaign',
           id_padre: null,
-          orden: 3,
+          orden: 4,
           coincidencia_ruta: 'EXACT',
           roles: adminRol,
           estatus: 'ACTIVO',
@@ -270,7 +288,7 @@ export async function ensureBaseData() {
           nombre: 'Control de entrada',
           ruta: '/dashboard/entrada',
           icono: 'meeting_room',
-          orden: 4,
+          orden: 5,
           coincidencia_ruta: 'PREFIX',
           roles: todosRoles,
           estatus: 'ACTIVO',
@@ -284,7 +302,7 @@ export async function ensureBaseData() {
         nombre: 'Reservación de espacios',
         ruta: '',
         icono: 'event_available',
-        orden: 5,
+        orden: 6,
         coincidencia_ruta: 'PREFIX',
         roles: todosRoles,
         estatus: 'ACTIVO',
@@ -339,7 +357,7 @@ export async function ensureBaseData() {
         nombre: 'Administración',
         ruta: '',
         icono: 'admin_panel',
-        orden: 6,
+        orden: 7,
         coincidencia_ruta: 'PREFIX',
         roles: adminRol,
         estatus: 'ACTIVO',
@@ -431,33 +449,37 @@ export async function ensureBaseData() {
 
     const existeControlRecibos = await OpcionMenu.exists({ codigo: 'control_recibos' });
     if (!existeControlRecibos) {
-      const grupoAdminDoc = await OpcionMenu.findOne({ codigo: 'administracion' })
-        .select('_id')
-        .lean();
-      const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
       await OpcionMenu.create({
         codigo: 'control_recibos',
         nombre: 'Control de recibos',
         ruta: '/dashboard/recibos/control',
         icono: 'receipt',
-        id_padre: grupoAdminDoc?._id || null,
-        orden: 8,
+        id_padre: null,
+        orden: 3,
         coincidencia_ruta: 'EXACT',
-        roles: adminRol,
+        roles: adminControlRecibosRoles,
         estatus: 'ACTIVO',
         creado_por: 'SEED',
         actualizado_por: 'SEED',
       });
+    } else {
+      await OpcionMenu.updateOne(
+        { codigo: 'control_recibos' },
+        { $set: { id_padre: null, orden: 3, roles: adminControlRecibosRoles } }
+      );
     }
 
-    // Asegurar que Cartelera Digital esté a nivel superior (mismo nivel que Recibos)
+    // Recibos solo visible para PROPIETARIO
+    await OpcionMenu.updateOne({ codigo: 'recibos' }, { $set: { roles: propietarioRol } });
+
+    // Asegurar que Cartelera Digital esté a nivel superior (mismo nivel que Recibos y Control de recibos)
     await OpcionMenu.updateOne(
-      { codigo: 'cartelera', id_padre: { $ne: null } },
-      { $set: { id_padre: null, orden: 3 } }
+      { codigo: 'cartelera' },
+      { $set: { id_padre: null, orden: 4 } }
     );
-    await OpcionMenu.updateOne({ codigo: 'entrada', orden: 3 }, { $set: { orden: 4 } });
-    await OpcionMenu.updateOne({ codigo: 'reservaciones', orden: 4 }, { $set: { orden: 5 } });
-    await OpcionMenu.updateOne({ codigo: 'administracion', orden: 5 }, { $set: { orden: 6 } });
+    await OpcionMenu.updateOne({ codigo: 'entrada' }, { $set: { orden: 5 } });
+    await OpcionMenu.updateOne({ codigo: 'reservaciones' }, { $set: { orden: 6 } });
+    await OpcionMenu.updateOne({ codigo: 'administracion' }, { $set: { orden: 7 } });
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();
