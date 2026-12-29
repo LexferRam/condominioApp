@@ -215,36 +215,38 @@ export default function DashboardHomePage() {
           </Box>
         </Paper>
 
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
-          <Button
-            component={Link}
-            href="/dashboard/reservaciones/reservar"
-            sx={quickButtonSx}
-            endIcon={<ArrowForwardIcon sx={{ color: 'primary.main' }} />}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
-              <CalendarMonthOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
-              <Typography variant="body2" fontWeight={600} color="text.primary">
-                Reservar área
-              </Typography>
-            </Box>
-          </Button>
+        {user?.rol === 'PROPIETARIO' && (
+          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+            <Button
+              component={Link}
+              href="/dashboard/reservaciones/reservar"
+              sx={quickButtonSx}
+              endIcon={<ArrowForwardIcon sx={{ color: 'primary.main' }} />}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
+                <CalendarMonthOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
+                <Typography variant="body2" fontWeight={600} color="text.primary">
+                  Reservar área
+                </Typography>
+              </Box>
+            </Button>
 
-          <Button
-            onClick={() =>
-              setInfoToast({ open: true, message: 'El módulo de reporte de incidencias estará disponible próximamente.' })
-            }
-            sx={quickButtonSx}
-            endIcon={<ArrowForwardIcon sx={{ color: 'primary.main' }} />}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
-              <HandymanOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
-              <Typography variant="body2" fontWeight={600} color="text.primary">
-                Reportar incidencia
-              </Typography>
-            </Box>
-          </Button>
-        </Box>
+            <Button
+              onClick={() =>
+                setInfoToast({ open: true, message: 'El módulo de reporte de incidencias estará disponible próximamente.' })
+              }
+              sx={quickButtonSx}
+              endIcon={<ArrowForwardIcon sx={{ color: 'primary.main' }} />}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.3 }}>
+                <HandymanOutlinedIcon sx={{ color: 'primary.main', fontSize: 22 }} />
+                <Typography variant="body2" fontWeight={600} color="text.primary">
+                  Reportar incidencia
+                </Typography>
+              </Box>
+            </Button>
+          </Box>
+        )}
       </Box>
 
       <Snackbar

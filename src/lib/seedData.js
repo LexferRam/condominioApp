@@ -224,9 +224,20 @@ export async function ensureBaseData() {
     // 6. Opciones de menú del Sidebar por rol
     const todosRoles = Object.values(rolesMap).map((r) => r._id);
     const adminRol = rolesMap['ADMINISTRADOR']?._id ? [rolesMap['ADMINISTRADOR']._id] : [];
+    const adminCondoRol = rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id
+      ? [rolesMap['ADMINISTRADOR_DE_CONDOMINIO']._id]
+      : [];
+    const adminGroupRoles = [
+      rolesMap['ADMINISTRADOR']?._id,
+      rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
+    ].filter(Boolean);
     const propietarioRol = rolesMap['PROPIETARIO']?._id ? [rolesMap['PROPIETARIO']._id] : [];
     const adminControlRecibosRoles = [
       rolesMap['ADMINISTRADOR']?._id,
+      rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
+    ].filter(Boolean);
+    const entradaRoles = [
+      rolesMap['VIGILANCIA']?._id,
       rolesMap['ADMINISTRADOR_DE_CONDOMINIO']?._id,
     ].filter(Boolean);
 
@@ -290,7 +301,19 @@ export async function ensureBaseData() {
           icono: 'meeting_room',
           orden: 5,
           coincidencia_ruta: 'PREFIX',
-          roles: todosRoles,
+          roles: entradaRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'pase_digital',
+          nombre: 'Solicitar pase digital',
+          ruta: '/dashboard/pase-digital',
+          icono: 'meeting_room',
+          orden: 5,
+          coincidencia_ruta: 'PREFIX',
+          roles: propietarioRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -304,7 +327,7 @@ export async function ensureBaseData() {
         icono: 'event_available',
         orden: 6,
         coincidencia_ruta: 'PREFIX',
-        roles: todosRoles,
+        roles: propietarioRol,
         estatus: 'ACTIVO',
         creado_por: 'SEED',
         actualizado_por: 'SEED',
@@ -319,7 +342,7 @@ export async function ensureBaseData() {
           id_padre: grupoReservas._id,
           orden: 1,
           coincidencia_ruta: 'EXACT',
-          roles: todosRoles,
+          roles: propietarioRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -332,20 +355,7 @@ export async function ensureBaseData() {
           id_padre: grupoReservas._id,
           orden: 2,
           coincidencia_ruta: 'EXACT',
-          roles: todosRoles,
-          estatus: 'ACTIVO',
-          creado_por: 'SEED',
-          actualizado_por: 'SEED',
-        },
-        {
-          codigo: 'areas_comunes',
-          nombre: 'Administración de áreas comunes',
-          ruta: '/dashboard/reservaciones/areas-comunes',
-          icono: 'settings',
-          id_padre: grupoReservas._id,
-          orden: 3,
-          coincidencia_ruta: 'EXACT',
-          roles: adminRol,
+          roles: propietarioRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -359,7 +369,7 @@ export async function ensureBaseData() {
         icono: 'admin_panel',
         orden: 7,
         coincidencia_ruta: 'PREFIX',
-        roles: adminRol,
+        roles: adminGroupRoles,
         estatus: 'ACTIVO',
         creado_por: 'SEED',
         actualizado_por: 'SEED',
@@ -400,7 +410,7 @@ export async function ensureBaseData() {
           id_padre: grupoAdmin._id,
           orden: 3,
           coincidencia_ruta: 'EXACT',
-          roles: adminRol,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -413,7 +423,7 @@ export async function ensureBaseData() {
           id_padre: grupoAdmin._id,
           orden: 5,
           coincidencia_ruta: 'EXACT',
-          roles: adminRol,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -426,7 +436,7 @@ export async function ensureBaseData() {
           id_padre: grupoAdmin._id,
           orden: 6,
           coincidencia_ruta: 'EXACT',
-          roles: adminRol,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -440,6 +450,19 @@ export async function ensureBaseData() {
           orden: 7,
           coincidencia_ruta: 'EXACT',
           roles: adminRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
+        {
+          codigo: 'areas_comunes',
+          nombre: 'Administración de áreas comunes',
+          ruta: '/dashboard/reservaciones/areas-comunes',
+          icono: 'settings',
+          id_padre: grupoAdmin._id,
+          orden: 8,
+          coincidencia_ruta: 'EXACT',
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -469,17 +492,65 @@ export async function ensureBaseData() {
       );
     }
 
-    // Recibos solo visible para PROPIETARIO
+    // Recibos, reservaciones, reservar y mis_reservas solo visibles para PROPIETARIO
     await OpcionMenu.updateOne({ codigo: 'recibos' }, { $set: { roles: propietarioRol } });
+    await OpcionMenu.updateMany(
+      { codigo: { $in: ['reservaciones', 'reservar', 'mis_reservas'] } },
+      { $set: { roles: propietarioRol } }
+    );
+    const grupoAdminDoc = await OpcionMenu.findOne({ codigo: 'administracion' })
+      .select('_id')
+      .lean();
+    if (grupoAdminDoc) {
+      await OpcionMenu.updateOne(
+        { codigo: 'areas_comunes' },
+        { $set: { id_padre: grupoAdminDoc._id, orden: 8, roles: adminCondoRol } }
+      );
+    }
+    await OpcionMenu.updateMany(
+      { codigo: { $in: ['usuarios', 'roles'] } },
+      { $set: { roles: adminRol } }
+    );
+    await OpcionMenu.updateMany(
+      { codigo: { $in: ['encuestas', 'formas', 'informe'] } },
+      { $set: { roles: adminCondoRol } }
+    );
 
     // Asegurar que Cartelera Digital esté a nivel superior (mismo nivel que Recibos y Control de recibos)
     await OpcionMenu.updateOne(
       { codigo: 'cartelera' },
       { $set: { id_padre: null, orden: 4 } }
     );
-    await OpcionMenu.updateOne({ codigo: 'entrada' }, { $set: { orden: 5 } });
+    await OpcionMenu.updateOne(
+      { codigo: 'entrada' },
+      { $set: { orden: 5, roles: entradaRoles } }
+    );
+    const existePaseDigital = await OpcionMenu.exists({ codigo: 'pase_digital' });
+    if (!existePaseDigital) {
+      await OpcionMenu.create({
+        codigo: 'pase_digital',
+        nombre: 'Solicitar pase digital',
+        ruta: '/dashboard/pase-digital',
+        icono: 'meeting_room',
+        id_padre: null,
+        orden: 5,
+        coincidencia_ruta: 'PREFIX',
+        roles: propietarioRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    } else {
+      await OpcionMenu.updateOne(
+        { codigo: 'pase_digital' },
+        { $set: { id_padre: null, orden: 5, roles: propietarioRol } }
+      );
+    }
     await OpcionMenu.updateOne({ codigo: 'reservaciones' }, { $set: { orden: 6 } });
-    await OpcionMenu.updateOne({ codigo: 'administracion' }, { $set: { orden: 7 } });
+    await OpcionMenu.updateOne(
+      { codigo: 'administracion' },
+      { $set: { orden: 7, roles: adminGroupRoles } }
+    );
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();
