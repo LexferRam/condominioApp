@@ -281,7 +281,7 @@ export async function ensureBaseData() {
           id_padre: null,
           orden: 4,
           coincidencia_ruta: 'EXACT',
-          roles: adminRol,
+          roles: todosRoles,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -561,10 +561,10 @@ export async function ensureBaseData() {
       { $set: { roles: adminCondoRol } }
     );
 
-    // Asegurar que Cartelera Digital esté a nivel superior (mismo nivel que Recibos y Control de recibos)
+    // Asegurar que Cartelera Digital esté a nivel superior y visible para todos los roles
     await OpcionMenu.updateOne(
       { codigo: 'cartelera' },
-      { $set: { id_padre: null, orden: 4 } }
+      { $set: { id_padre: null, orden: 4, roles: todosRoles } }
     );
     await OpcionMenu.updateOne(
       { codigo: 'entrada' },
