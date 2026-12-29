@@ -6,6 +6,8 @@ import Usuario from '@/models/Usuario';
 import Espacio from '@/models/Espacio';
 import Reservacion from '@/models/Reservacion';
 import OpcionMenu from '@/models/OpcionMenu';
+import TipoAnuncio from '@/models/TipoAnuncio';
+import EstatusEvento from '@/models/EstatusEvento';
 
 let seedPromise = null;
 
@@ -489,6 +491,19 @@ export async function ensureBaseData() {
           creado_por: 'SEED',
           actualizado_por: 'SEED',
         },
+        {
+          codigo: 'anuncios',
+          nombre: 'Anuncios',
+          ruta: '/dashboard/administracion/anuncios',
+          icono: 'campaign',
+          id_padre: grupoAdmin._id,
+          orden: 9,
+          coincidencia_ruta: 'EXACT',
+          roles: adminGroupRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
       ]);
     }
 
@@ -551,6 +566,22 @@ export async function ensureBaseData() {
         { codigo: 'areas_comunes' },
         { $set: { id_padre: grupoAdminDoc._id, orden: 8, roles: adminCondoRol } }
       );
+      const existeAnuncios = await OpcionMenu.exists({ codigo: 'anuncios' });
+      if (!existeAnuncios) {
+        await OpcionMenu.create({
+          codigo: 'anuncios',
+          nombre: 'Anuncios',
+          ruta: '/dashboard/administracion/anuncios',
+          icono: 'campaign',
+          id_padre: grupoAdminDoc._id,
+          orden: 9,
+          coincidencia_ruta: 'EXACT',
+          roles: adminGroupRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        });
+      }
     }
     await OpcionMenu.updateMany(
       { codigo: { $in: ['usuarios', 'roles'] } },
@@ -596,6 +627,40 @@ export async function ensureBaseData() {
       { codigo: 'administracion' },
       { $set: { orden: 7, roles: adminGroupRoles } }
     );
+
+    // 7. Catálogos de Anuncios (TipoAnuncio y EstatusEvento)
+    const tiposAnuncioSeed = ['COMUNICADOS', 'EVENTOS', 'JORNADAS'];
+    for (const nombre of tiposAnuncioSeed) {
+      const existe = await TipoAnuncio.exists({ nombre });
+      if (!existe) {
+        await TipoAnuncio.create({
+          nombre,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        });
+      }
+    }
+
+    const estatusEventosSeed = [
+      'IMPORTANTE',
+      'VIGENTE',
+      'CONFIRMADO',
+      'POR CONFIRMAR',
+      'PROXIMO',
+      'PROGRAMADA',
+    ];
+    for (const nombre of estatusEventosSeed) {
+      const existe = await EstatusEvento.exists({ nombre });
+      if (!existe) {
+        await EstatusEvento.create({
+          nombre,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        });
+      }
+    }
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();
