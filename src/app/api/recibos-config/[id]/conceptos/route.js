@@ -44,6 +44,41 @@ export async function GET(request, { params }) {
 
     const { searchParams } = new URL(request.url);
     const idCategoria = searchParams.get('id_categoria');
+    const existentesParam = searchParams.get('existentes') === 'true';
+
+    await connectDB();
+    const { id } = await params;
+
+    if (existentesParam) {
+      const enConfigActual = await ConceptosRecibo.find({ id_recibo_conf: id })
+        .select('cod_concepto')
+        .lean();
+      const codigosActuales = new Set(enConfigActual.map((c) => c.cod_concepto));
+
+      const todos = await ConceptosRecibo.find()
+        .populate({ path: 'id_categoria', model: CategoriaConcepto, select: 'codigoCategoria nombre' })
+        .sort({ createdAt: -1 })
+        .lean();
+
+      const unicos = [];
+      const vistos = new Set();
+      for (const item of todos) {
+        if (!item.cod_concepto || vistos.has(item.cod_concepto) || codigosActuales.has(item.cod_concepto)) {
+          continue;
+        }
+        vistos.add(item.cod_concepto);
+        unicos.push({
+          ...item,
+          _id: item._id.toString(),
+          id_categoria: item.id_categoria
+            ? { ...item.id_categoria, _id: item.id_categoria._id.toString() }
+            : null,
+        });
+      }
+
+      return NextResponse.json({ ok: true, conceptosExistentes: unicos });
+    }
+
     if (!idCategoria) {
       return NextResponse.json(
         { ok: false, message: 'Debe indicar una categoría.' },
@@ -51,8 +86,6 @@ export async function GET(request, { params }) {
       );
     }
 
-    await connectDB();
-    await params;
     const categoria = await CategoriaConcepto.findById(idCategoria).lean();
     if (!categoria) {
       return NextResponse.json(
@@ -95,9 +128,9 @@ export async function POST(request, { params }) {
         { status: 404 }
       );
     }
-    if (conf.estatus === 'CERRADO') {
+    if (conf.estatus === 'CERRADO' || conf.estatus === 'ANULADO') {
       return NextResponse.json(
-        { ok: false, message: 'No se pueden agregar conceptos a una configuración cerrada.' },
+        { ok: false, message: 'No se pueden agregar conceptos a una configuración cerrada o anulada.' },
         { status: 400 }
       );
     }
@@ -118,7 +151,28 @@ export async function POST(request, { params }) {
       );
     }
 
-    const codNorm = await generarCodigoPorCategoria(categoria);
+    let codNorm = '';
+    if (body.modo === 'EXISTENTE') {
+      if (!body.cod_concepto?.trim()) {
+        return NextResponse.json(
+          { ok: false, message: 'El código del concepto existente es obligatorio.' },
+          { status: 400 }
+        );
+      }
+      codNorm = body.cod_concepto.trim().toUpperCase();
+      const duplicado = await ConceptosRecibo.exists({
+        id_recibo_conf: id,
+        cod_concepto: codNorm,
+      });
+      if (duplicado) {
+        return NextResponse.json(
+          { ok: false, message: `El concepto "${codNorm}" ya está agregado en este período.` },
+          { status: 409 }
+        );
+      }
+    } else {
+      codNorm = await generarCodigoPorCategoria(categoria);
+    }
 
     const concepto = await ConceptosRecibo.create({
       id_recibo_conf: id,
@@ -127,9 +181,9 @@ export async function POST(request, { params }) {
       nombre: body.nombre.trim(),
       descripcion: body.descripcion?.trim() || '',
       monto_dolar: Math.max(0, Number(body.monto_dolar) || 0),
-      tipo_concepto: ['DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'].includes(body.tipo_concepto)
+      tipo_concepto: ['POR_DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'].includes(body.tipo_concepto)
         ? body.tipo_concepto
-        : 'DEFECTO',
+        : 'POR_DEFECTO',
       pos_recibo: Math.max(1, Number(body.pos_recibo) || 1),
       creado_por: session.email,
       actualizado_por: session.email,

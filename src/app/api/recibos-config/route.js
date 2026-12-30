@@ -125,7 +125,7 @@ export async function POST(request) {
       );
     }
 
-    const estatus = ['PENDIENTE', 'VIGENTE', 'CERRADO'].includes(body.estatus)
+    const estatus = ['PENDIENTE', 'VIGENTE', 'CERRADO', 'ANULADO'].includes(body.estatus)
       ? body.estatus
       : 'PENDIENTE';
 
@@ -146,7 +146,67 @@ export async function POST(request) {
       actualizado_por: session.email,
     });
 
-    return NextResponse.json({ ok: true, configuracion: nueva }, { status: 201 });
+    // Agregar automáticamente los conceptos cuyo tipo_concepto sea POR_DEFECTO
+    const configsCondominio = await ConfRecibosCobros.find({
+      id_condominio: condominioId,
+      _id: { $ne: nueva._id },
+    })
+      .sort({ fecha_valida_inicio: -1, createdAt: -1 })
+      .select('_id')
+      .lean();
+
+    let plantilla = [];
+    for (const prevConf of configsCondominio) {
+      const encontrados = await ConceptosRecibo.find({
+        id_recibo_conf: prevConf._id,
+        tipo_concepto: { $in: ['POR_DEFECTO', 'DEFECTO'] },
+      })
+        .sort({ pos_recibo: 1, createdAt: 1 })
+        .lean();
+      if (encontrados.length > 0) {
+        plantilla = encontrados;
+        break;
+      }
+    }
+
+    if (plantilla.length === 0) {
+      const globales = await ConceptosRecibo.find({
+        tipo_concepto: { $in: ['POR_DEFECTO', 'DEFECTO'] },
+      })
+        .sort({ createdAt: -1 })
+        .lean();
+      const vistos = new Set();
+      for (const item of globales) {
+        if (!vistos.has(item.cod_concepto)) {
+          vistos.add(item.cod_concepto);
+          plantilla.push(item);
+        }
+      }
+      plantilla.sort((a, b) => (a.pos_recibo || 1) - (b.pos_recibo || 1));
+    }
+
+    let conceptosAgregados = 0;
+    if (plantilla.length > 0) {
+      const nuevosConceptos = plantilla.map((item, idx) => ({
+        id_recibo_conf: nueva._id,
+        id_categoria: item.id_categoria || null,
+        cod_concepto: item.cod_concepto,
+        nombre: item.nombre,
+        descripcion: item.descripcion || '',
+        monto_dolar: Number(item.monto_dolar || 0),
+        tipo_concepto: 'POR_DEFECTO',
+        pos_recibo: item.pos_recibo || idx + 1,
+        creado_por: session.email,
+        actualizado_por: session.email,
+      }));
+      await ConceptosRecibo.insertMany(nuevosConceptos);
+      conceptosAgregados = nuevosConceptos.length;
+    }
+
+    return NextResponse.json(
+      { ok: true, configuracion: nueva, conceptosAgregados },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('Error en POST /api/recibos-config:', error);
     return NextResponse.json(

@@ -31,9 +31,9 @@ const ConceptosReciboSchema = new mongoose.Schema(
     monto_dolar: { type: Number, required: true, min: 0, default: 0 },
     tipo_concepto: {
       type: String,
-      enum: ['DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'],
+      enum: ['POR_DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'],
       required: true,
-      default: 'DEFECTO',
+      default: 'POR_DEFECTO',
     },
     pos_recibo: { type: Number, required: true, min: 1, default: 1 },
     creado_por: { type: String, default: 'SYSTEM' },

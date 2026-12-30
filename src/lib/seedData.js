@@ -8,6 +8,7 @@ import Reservacion from '@/models/Reservacion';
 import OpcionMenu from '@/models/OpcionMenu';
 import TipoAnuncio from '@/models/TipoAnuncio';
 import EstatusEvento from '@/models/EstatusEvento';
+import ConceptosRecibo from '@/models/ConceptosRecibo';
 
 let seedPromise = null;
 
@@ -777,6 +778,12 @@ export async function ensureBaseData() {
         });
       }
     }
+
+    // Migrar conceptos existentes con tipo_concepto 'DEFECTO' a 'POR_DEFECTO'
+    await ConceptosRecibo.updateMany(
+      { tipo_concepto: 'DEFECTO' },
+      { $set: { tipo_concepto: 'POR_DEFECTO' } }
+    );
 
     return { condominio, admin, espaciosCount: espaciosCreados.length };
   })();

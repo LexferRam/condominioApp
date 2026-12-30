@@ -47,7 +47,7 @@ export async function PATCH(request, { params }) {
       conf.fecha_valida_inicio = f;
     }
 
-    if (body.estatus && ['PENDIENTE', 'VIGENTE', 'CERRADO'].includes(body.estatus)) {
+    if (body.estatus && ['PENDIENTE', 'VIGENTE', 'CERRADO', 'ANULADO'].includes(body.estatus)) {
       if (body.estatus === 'VIGENTE' && conf.estatus !== 'VIGENTE') {
         await ConfRecibosCobros.updateMany(
           { id_condominio: conf.id_condominio, estatus: 'VIGENTE', _id: { $ne: conf._id } },

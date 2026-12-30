@@ -24,7 +24,7 @@ const ConfRecibosCobrosSchema = new mongoose.Schema(
     fecha_valida_inicio: { type: Date, required: true },
     estatus: {
       type: String,
-      enum: ['PENDIENTE', 'VIGENTE', 'CERRADO'],
+      enum: ['PENDIENTE', 'VIGENTE', 'CERRADO', 'ANULADO'],
       default: 'PENDIENTE',
       index: true,
     },

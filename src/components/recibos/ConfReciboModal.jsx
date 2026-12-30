@@ -71,7 +71,7 @@ export default function ConfReciboModal({ open, onClose, configuracion = null, o
         return;
       }
       setLoading(false);
-      onSuccess?.(data.configuracion, isEditing);
+      onSuccess?.(data.configuracion, isEditing, data.conceptosAgregados || 0);
       onClose();
     } catch {
       setError('Error de conexión con el servidor.');
@@ -121,6 +121,7 @@ export default function ConfReciboModal({ open, onClose, configuracion = null, o
             <MenuItem value="PENDIENTE">PENDIENTE</MenuItem>
             <MenuItem value="VIGENTE">VIGENTE</MenuItem>
             <MenuItem value="CERRADO">CERRADO</MenuItem>
+            <MenuItem value="ANULADO">ANULADO</MenuItem>
           </TextField>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>

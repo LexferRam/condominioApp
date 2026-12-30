@@ -28,9 +28,9 @@ export async function PATCH(request, { params }) {
     }
 
     const conf = await ConfRecibosCobros.findById(concepto.id_recibo_conf);
-    if (conf?.estatus === 'CERRADO') {
+    if (conf?.estatus === 'CERRADO' || conf?.estatus === 'ANULADO') {
       return NextResponse.json(
-        { ok: false, message: 'No se puede modificar un concepto de una configuración cerrada.' },
+        { ok: false, message: 'No se puede modificar un concepto de una configuración cerrada o anulada.' },
         { status: 400 }
       );
     }
@@ -71,7 +71,7 @@ export async function PATCH(request, { params }) {
     }
     if (
       body.tipo_concepto
-      && ['DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'].includes(body.tipo_concepto)
+      && ['POR_DEFECTO', 'EXTRAORDINARIO', 'CUOTA_ESPECIAL', 'FONDOS'].includes(body.tipo_concepto)
     ) {
       concepto.tipo_concepto = body.tipo_concepto;
     }
@@ -114,9 +114,9 @@ export async function DELETE(_request, { params }) {
     }
 
     const conf = await ConfRecibosCobros.findById(concepto.id_recibo_conf);
-    if (conf?.estatus === 'CERRADO') {
+    if (conf?.estatus === 'CERRADO' || conf?.estatus === 'ANULADO') {
       return NextResponse.json(
-        { ok: false, message: 'No se puede eliminar un concepto de una configuración cerrada.' },
+        { ok: false, message: 'No se puede eliminar un concepto de una configuración cerrada o anulada.' },
         { status: 400 }
       );
     }

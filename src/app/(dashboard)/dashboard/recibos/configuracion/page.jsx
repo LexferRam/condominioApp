@@ -48,10 +48,11 @@ const ESTATUS_CONF_STYLES = {
   PENDIENTE: { bgcolor: '#F5EBE0', color: '#9A6700' },
   VIGENTE: { bgcolor: '#E6F4EA', color: '#1E7E34' },
   CERRADO: { bgcolor: '#F1F5F9', color: '#475569' },
+  ANULADO: { bgcolor: '#FDECEA', color: '#C62828' },
 };
 
 const TIPO_CONCEPTO_STYLES = {
-  DEFECTO: { bgcolor: '#E0F2FE', color: '#0369A1' },
+  POR_DEFECTO: { bgcolor: '#E0F2FE', color: '#0369A1' },
   EXTRAORDINARIO: { bgcolor: '#F5EBE0', color: '#9A6700' },
   CUOTA_ESPECIAL: { bgcolor: '#EDE9FE', color: '#5B21B6' },
   FONDOS: { bgcolor: '#E6F4EA', color: '#1E7E34' },
@@ -100,7 +101,7 @@ export default function ConfiguracionRecibosPage() {
   }, [fetchData]);
 
   const confSeleccionada = configs.find((c) => c._id === selectedId) || null;
-  const esCerrada = confSeleccionada?.estatus === 'CERRADO';
+  const esCerrada = confSeleccionada?.estatus === 'CERRADO' || confSeleccionada?.estatus === 'ANULADO';
   const valorTasa = Number(tasaActual?.valor_tasa || 0);
 
   const handleChangeEstatusConf = async (conf, nuevoEstatus) => {
@@ -472,7 +473,7 @@ export default function ConfiguracionRecibosPage() {
                   ) : (
                     confSeleccionada.conceptos.map((conc) => {
                       const tipoStyle =
-                        TIPO_CONCEPTO_STYLES[conc.tipo_concepto] || TIPO_CONCEPTO_STYLES.DEFECTO;
+                        TIPO_CONCEPTO_STYLES[conc.tipo_concepto] || TIPO_CONCEPTO_STYLES.POR_DEFECTO;
                       const montoBs = valorTasa > 0 ? Number(conc.monto_dolar || 0) * valorTasa : 0;
                       return (
                         <TableRow key={conc._id} hover sx={{ '&:last-child td': { borderBottom: 0 } }}>
@@ -563,10 +564,17 @@ export default function ConfiguracionRecibosPage() {
         open={confModalOpen}
         onClose={() => setConfModalOpen(false)}
         configuracion={confEditando}
-        onSuccess={(_conf, isEdit) => {
+        onSuccess={(conf, isEdit, conceptosAgregados = 0) => {
+          if (!isEdit && conf?._id) {
+            setSelectedId(conf._id);
+          }
           setToast({
             open: true,
-            message: isEdit ? 'Configuración actualizada.' : 'Configuración creada.',
+            message: isEdit
+              ? 'Configuración actualizada.'
+              : conceptosAgregados > 0
+                ? `Configuración creada con ${conceptosAgregados} conceptos POR_DEFECTO.`
+                : 'Configuración creada.',
             severity: 'success',
           });
           fetchData();
