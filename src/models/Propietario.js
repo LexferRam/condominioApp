@@ -7,6 +7,12 @@ const PropietarioSchema = new mongoose.Schema(
       ref: 'Condominio',
       required: true,
     },
+    id_usuario: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Usuario',
+      default: null,
+      index: true,
+    },
     nombres: { type: String, required: true, trim: true },
     apellidos: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },

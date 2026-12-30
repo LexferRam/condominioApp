@@ -106,6 +106,7 @@ export async function POST(request) {
       if (!propietario) {
         propietario = await Propietario.create({
           id_condominio: session.id_condominio,
+          id_usuario: nuevoUsuario._id,
           nombres: nombres.trim(),
           apellidos: apellidos.trim(),
           email: emailNorm,
@@ -114,6 +115,10 @@ export async function POST(request) {
           creado_por: session.email,
           actualizado_por: session.email,
         });
+      } else if (!propietario.id_usuario) {
+        propietario.id_usuario = nuevoUsuario._id;
+        propietario.actualizado_por = session.email;
+        await propietario.save();
       }
 
       if (edificio?.trim() && piso?.trim() && apto?.trim()) {

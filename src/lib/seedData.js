@@ -342,6 +342,19 @@ export async function ensureBaseData() {
           creado_por: 'SEED',
           actualizado_por: 'SEED',
         },
+        {
+          codigo: 'config_recibos',
+          nombre: 'Configuración de recibos',
+          ruta: '/dashboard/recibos/configuracion',
+          icono: 'settings',
+          id_padre: grupoControl._id,
+          orden: 3,
+          coincidencia_ruta: 'EXACT',
+          roles: adminControlRecibosRoles,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
       ]);
 
       const grupoReservas = await OpcionMenu.create({
@@ -499,7 +512,7 @@ export async function ensureBaseData() {
           id_padre: grupoAdmin._id,
           orden: 9,
           coincidencia_ruta: 'EXACT',
-          roles: adminGroupRoles,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -552,6 +565,28 @@ export async function ensureBaseData() {
       );
     }
 
+    const existeConfigRecibos = await OpcionMenu.exists({ codigo: 'config_recibos' });
+    if (!existeConfigRecibos) {
+      await OpcionMenu.create({
+        codigo: 'config_recibos',
+        nombre: 'Configuración de recibos',
+        ruta: '/dashboard/recibos/configuracion',
+        icono: 'settings',
+        id_padre: grupoControlDoc._id,
+        orden: 3,
+        coincidencia_ruta: 'EXACT',
+        roles: adminControlRecibosRoles,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    } else {
+      await OpcionMenu.updateOne(
+        { codigo: 'config_recibos' },
+        { $set: { id_padre: grupoControlDoc._id, orden: 3, roles: adminControlRecibosRoles } }
+      );
+    }
+
     // Recibos, reservaciones, reservar y mis_reservas solo visibles para PROPIETARIO
     await OpcionMenu.updateOne({ codigo: 'recibos' }, { $set: { roles: propietarioRol } });
     await OpcionMenu.updateMany(
@@ -576,11 +611,16 @@ export async function ensureBaseData() {
           id_padre: grupoAdminDoc._id,
           orden: 9,
           coincidencia_ruta: 'EXACT',
-          roles: adminGroupRoles,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
         });
+      } else {
+        await OpcionMenu.updateOne(
+          { codigo: 'anuncios' },
+          { $set: { id_padre: grupoAdminDoc._id, orden: 9, roles: adminCondoRol } }
+        );
       }
     }
     await OpcionMenu.updateMany(
