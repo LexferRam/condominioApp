@@ -167,7 +167,7 @@ export default function ConceptoReciboModal({
       setError('Debe seleccionar un concepto existente.');
       return;
     }
-    if (!form.id_categoria) {
+    if ((isEditing || modo === 'NUEVO') && !form.id_categoria) {
       setError('Debe seleccionar una categoría.');
       return;
     }
@@ -266,7 +266,7 @@ export default function ConceptoReciboModal({
             label="Categoría"
             value={form.id_categoria}
             onChange={handleCategoriaChange}
-            required
+            required={!esExistente}
             disabled={isEditing || esExistente}
             helperText={
               esExistente
@@ -276,6 +276,7 @@ export default function ConceptoReciboModal({
                   : 'Selecciona una categoría existente para generar el código.'
             }
           >
+            {esExistente && <MenuItem value="">Sin categoría</MenuItem>}
             {categoriasDisponibles.map((cat) => (
               <MenuItem key={cat._id} value={cat._id}>
                 {cat.codigoCategoria} · {cat.nombre}

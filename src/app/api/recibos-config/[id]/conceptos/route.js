@@ -136,22 +136,16 @@ export async function POST(request, { params }) {
     }
 
     const body = await request.json();
-    if (!body?.id_categoria || !body?.nombre?.trim()) {
+    if (!body?.nombre?.trim()) {
       return NextResponse.json(
-        { ok: false, message: 'La categoría y el nombre del concepto son obligatorios.' },
+        { ok: false, message: 'El nombre del concepto son obligatorios.' },
         { status: 400 }
       );
     }
 
-    const categoria = await CategoriaConcepto.findById(body.id_categoria).lean();
-    if (!categoria) {
-      return NextResponse.json(
-        { ok: false, message: 'La categoría seleccionada no existe.' },
-        { status: 404 }
-      );
-    }
-
+    let categoriaId = null;
     let codNorm = '';
+
     if (body.modo === 'EXISTENTE') {
       if (!body.cod_concepto?.trim()) {
         return NextResponse.json(
@@ -170,13 +164,31 @@ export async function POST(request, { params }) {
           { status: 409 }
         );
       }
+      if (body.id_categoria) {
+        const categoria = await CategoriaConcepto.findById(body.id_categoria).lean();
+        if (categoria) categoriaId = categoria._id;
+      }
     } else {
+      if (!body?.id_categoria) {
+        return NextResponse.json(
+          { ok: false, message: 'La categoría es obligatoria para un concepto nuevo.' },
+          { status: 400 }
+        );
+      }
+      const categoria = await CategoriaConcepto.findById(body.id_categoria).lean();
+      if (!categoria) {
+        return NextResponse.json(
+          { ok: false, message: 'La categoría seleccionada no existe.' },
+          { status: 404 }
+        );
+      }
+      categoriaId = categoria._id;
       codNorm = await generarCodigoPorCategoria(categoria);
     }
 
     const concepto = await ConceptosRecibo.create({
       id_recibo_conf: id,
-      id_categoria: categoria._id,
+      id_categoria: categoriaId,
       cod_concepto: codNorm,
       nombre: body.nombre.trim(),
       descripcion: body.descripcion?.trim() || '',
