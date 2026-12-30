@@ -250,18 +250,18 @@ export default function ConfiguracionRecibosPage() {
             setConfModalOpen(true);
           }}
         >
-          Nueva configuración
+          Conf. Nuevo Recibo
         </Button>
       </Box>
 
       {loading ? (
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2, mb: 3 }}>
-          {[1, 2, 3].map((n) => (
-            <Skeleton key={n} variant="rounded" height={125} sx={{ borderRadius: 4 }} />
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3 }}>
+          {[1, 2].map((n) => (
+            <Skeleton key={n} variant="rounded" height={82} sx={{ borderRadius: 1.5 }} />
           ))}
         </Box>
       ) : configs.length === 0 ? (
-        <Card sx={{ mb: 3 }}>
+        <Card sx={{ mb: 3, borderRadius: 1.5 }}>
           <CardContent sx={{ py: 5, textAlign: 'center' }}>
             <Typography variant="h4" sx={{ mb: 1 }}>
               No hay configuraciones de recibos
@@ -277,16 +277,17 @@ export default function ConfiguracionRecibosPage() {
                 setConfModalOpen(true);
               }}
             >
-              Nueva configuración
+              Conf. Nuevo Recibo
             </Button>
           </CardContent>
         </Card>
       ) : (
         <Box
           sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-            gap: 2,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.5,
+            width: '100%',
             mb: 3.5,
           }}
         >
@@ -297,7 +298,8 @@ export default function ConfiguracionRecibosPage() {
               <Card
                 key={conf._id}
                 sx={{
-                  borderRadius: 4,
+                  width: '100%',
+                  borderRadius: 1.5,
                   border: '2px solid',
                   borderColor: isSelected ? '#0A75AD' : '#E2E8F0',
                   bgcolor: isSelected ? '#F8FBFF' : '#FFFFFF',
@@ -306,18 +308,28 @@ export default function ConfiguracionRecibosPage() {
               >
                 <CardActionArea
                   onClick={() => setSelectedId(conf._id)}
-                  sx={{ p: 2.25, display: 'block', textAlign: 'left' }}
+                  sx={{
+                    p: 2.25,
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    justifyContent: 'space-between',
+                    gap: 2,
+                    textAlign: 'left',
+                  }}
                 >
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Typography variant="subtitle1" fontWeight={700} color="#064E78">
-                      Inicio: {formatFecha(conf.fecha_valida_inicio)}
+                  <Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 0.5 }}>
+                      <Typography variant="subtitle1" fontWeight={700} color="#064E78">
+                        Inicio: {formatFecha(conf.fecha_valida_inicio)}
+                      </Typography>
+                      <Chip label={conf.estatus} size="small" sx={{ ...st, fontWeight: 700 }} />
+                    </Box>
+                    <Typography variant="body2" color="text.secondary">
+                      Monedas: {conf.moneda_base} → {conf.moneda_recibo} · {conf.conceptos?.length || 0} conceptos
                     </Typography>
-                    <Chip label={conf.estatus} size="small" sx={{ ...st, fontWeight: 700 }} />
                   </Box>
-                  <Typography variant="body2" color="text.secondary">
-                    Monedas: {conf.moneda_base} → {conf.moneda_recibo} · {conf.conceptos?.length || 0} conceptos
-                  </Typography>
-                  <Typography sx={{ fontSize: '1.25rem', fontWeight: 800, color: '#064E78', mt: 1 }}>
+                  <Typography sx={{ fontSize: '1.35rem', fontWeight: 800, color: '#064E78' }}>
                     {formatDolar(conf.total_dolar || 0)}
                   </Typography>
                 </CardActionArea>
@@ -329,7 +341,7 @@ export default function ConfiguracionRecibosPage() {
 
       {/* Sección Detalle: Conceptos de la Configuración Seleccionada */}
       {confSeleccionada && (
-        <Card sx={{ borderRadius: 4 }}>
+        <Card sx={{ borderRadius: 1.5 }}>
           <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
             <Box
               sx={{
@@ -427,7 +439,7 @@ export default function ConfiguracionRecibosPage() {
               </Box>
             </Box>
 
-            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 3 }}>
+            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
               <Table size="medium" aria-label="Tabla de conceptos de recibo">
                 <TableHead>
                   <TableRow sx={{ bgcolor: '#F8FAFC' }}>

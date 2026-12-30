@@ -39,6 +39,7 @@ export default function ConceptoReciboModal({
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loadingCodigo, setLoadingCodigo] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -58,9 +59,35 @@ export default function ConceptoReciboModal({
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
+  const handleCategoriaChange = async (e) => {
+    const idCategoria = e.target.value;
+    setForm((prev) => ({ ...prev, id_categoria: idCategoria, cod_concepto: '' }));
+    if (!idCategoria || isEditing) return;
+
+    setLoadingCodigo(true);
+    try {
+      const res = await fetch(
+        `/api/recibos-config/${configId}/conceptos?id_categoria=${encodeURIComponent(idCategoria)}`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+      if (res.ok && data.cod_concepto) {
+        setForm((prev) => ({ ...prev, cod_concepto: data.cod_concepto }));
+      }
+    } catch {
+      // El backend también genera el código al guardar
+    } finally {
+      setLoadingCodigo(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!form.id_categoria) {
+      setError('Debe seleccionar una categoría.');
+      return;
+    }
     setLoading(true);
     try {
       const url = isEditing
@@ -109,13 +136,34 @@ export default function ConceptoReciboModal({
         <DialogContent dividers sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {error && <Alert severity="error">{error}</Alert>}
 
+          <TextField
+            select
+            label="Categoría"
+            value={form.id_categoria}
+            onChange={handleCategoriaChange}
+            required
+            disabled={isEditing}
+            helperText={
+              categorias.length === 0
+                ? 'No hay categorías activas. Crea una primero en Categorías de conceptos.'
+                : 'Selecciona primero la categoría para generar el código.'
+            }
+          >
+            {categorias.map((cat) => (
+              <MenuItem key={cat._id} value={cat._id}>
+                {cat.codigoCategoria} · {cat.nombre}
+              </MenuItem>
+            ))}
+          </TextField>
+
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' }, gap: 2 }}>
             <TextField
               label="Código"
-              value={form.cod_concepto}
-              onChange={handleChange('cod_concepto')}
+              value={loadingCodigo ? 'Generando...' : form.cod_concepto}
               required
-              placeholder="Ej. MANT"
+              InputProps={{ readOnly: true }}
+              placeholder="Ej. MANT-001"
+              helperText="Autogenerado por categoría"
             />
             <TextField
               label="Nombre del concepto"
@@ -125,20 +173,6 @@ export default function ConceptoReciboModal({
               placeholder="Ej. Mantenimiento de áreas comunes"
             />
           </Box>
-
-          <TextField
-            select
-            label="Categoría (opcional)"
-            value={form.id_categoria}
-            onChange={handleChange('id_categoria')}
-          >
-            <MenuItem value="">Sin categoría</MenuItem>
-            {categorias.map((cat) => (
-              <MenuItem key={cat._id} value={cat._id}>
-                {cat.codigoCategoria} · {cat.nombre}
-              </MenuItem>
-            ))}
-          </TextField>
 
           <TextField
             label="Descripción"
@@ -185,7 +219,7 @@ export default function ConceptoReciboModal({
           <Button onClick={onClose} color="inherit" variant="outlined">
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={loading}>
+          <Button type="submit" variant="contained" disabled={loading || loadingCodigo}>
             {loading ? <CircularProgress size={20} color="inherit" /> : isEditing ? 'Guardar' : 'Agregar'}
           </Button>
         </DialogActions>

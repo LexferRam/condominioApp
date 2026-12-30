@@ -342,15 +342,31 @@ export async function ensureBaseData() {
           creado_por: 'SEED',
           actualizado_por: 'SEED',
         },
+      ]);
+
+      const grupoAdmonRecibos = await OpcionMenu.create({
+        codigo: 'admon_recibos',
+        nombre: 'Admon de Recibos',
+        ruta: '',
+        icono: 'receipt',
+        orden: 4,
+        coincidencia_ruta: 'PREFIX',
+        roles: adminCondoRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+
+      await OpcionMenu.insertMany([
         {
           codigo: 'config_recibos',
           nombre: 'Configuración de recibos',
           ruta: '/dashboard/recibos/configuracion',
           icono: 'settings',
-          id_padre: grupoControl._id,
-          orden: 3,
+          id_padre: grupoAdmonRecibos._id,
+          orden: 1,
           coincidencia_ruta: 'EXACT',
-          roles: adminControlRecibosRoles,
+          roles: adminCondoRol,
           estatus: 'ACTIVO',
           creado_por: 'SEED',
           actualizado_por: 'SEED',
@@ -360,8 +376,8 @@ export async function ensureBaseData() {
           nombre: 'Categorías de conceptos',
           ruta: '/dashboard/recibos/categorias',
           icono: 'list_alt',
-          id_padre: grupoControl._id,
-          orden: 4,
+          id_padre: grupoAdmonRecibos._id,
+          orden: 2,
           coincidencia_ruta: 'EXACT',
           roles: adminCondoRol,
           estatus: 'ACTIVO',
@@ -578,6 +594,29 @@ export async function ensureBaseData() {
       );
     }
 
+    // Grupo Admon de Recibos con Configuración de recibos y Categorías de conceptos
+    let grupoAdmonRecibosDoc = await OpcionMenu.findOne({ codigo: 'admon_recibos' });
+    if (!grupoAdmonRecibosDoc) {
+      grupoAdmonRecibosDoc = await OpcionMenu.create({
+        codigo: 'admon_recibos',
+        nombre: 'Admon de Recibos',
+        ruta: '',
+        icono: 'receipt',
+        id_padre: null,
+        orden: 4,
+        coincidencia_ruta: 'PREFIX',
+        roles: adminCondoRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    } else {
+      await OpcionMenu.updateOne(
+        { _id: grupoAdmonRecibosDoc._id },
+        { $set: { nombre: 'Admon de Recibos', id_padre: null, orden: 4, roles: adminCondoRol } }
+      );
+    }
+
     const existeConfigRecibos = await OpcionMenu.exists({ codigo: 'config_recibos' });
     if (!existeConfigRecibos) {
       await OpcionMenu.create({
@@ -585,10 +624,10 @@ export async function ensureBaseData() {
         nombre: 'Configuración de recibos',
         ruta: '/dashboard/recibos/configuracion',
         icono: 'settings',
-        id_padre: grupoControlDoc._id,
-        orden: 3,
+        id_padre: grupoAdmonRecibosDoc._id,
+        orden: 1,
         coincidencia_ruta: 'EXACT',
-        roles: adminControlRecibosRoles,
+        roles: adminCondoRol,
         estatus: 'ACTIVO',
         creado_por: 'SEED',
         actualizado_por: 'SEED',
@@ -596,7 +635,7 @@ export async function ensureBaseData() {
     } else {
       await OpcionMenu.updateOne(
         { codigo: 'config_recibos' },
-        { $set: { id_padre: grupoControlDoc._id, orden: 3, roles: adminControlRecibosRoles } }
+        { $set: { id_padre: grupoAdmonRecibosDoc._id, orden: 1, roles: adminCondoRol } }
       );
     }
 
@@ -609,8 +648,8 @@ export async function ensureBaseData() {
         nombre: 'Categorías de conceptos',
         ruta: '/dashboard/recibos/categorias',
         icono: 'list_alt',
-        id_padre: grupoControlDoc._id,
-        orden: 4,
+        id_padre: grupoAdmonRecibosDoc._id,
+        orden: 2,
         coincidencia_ruta: 'EXACT',
         roles: adminCondoRol,
         estatus: 'ACTIVO',
@@ -620,7 +659,7 @@ export async function ensureBaseData() {
     } else {
       await OpcionMenu.updateOne(
         { codigo: 'categorias_conceptos' },
-        { $set: { id_padre: grupoControlDoc._id, orden: 4, roles: adminCondoRol } }
+        { $set: { id_padre: grupoAdmonRecibosDoc._id, orden: 2, roles: adminCondoRol } }
       );
     }
 
