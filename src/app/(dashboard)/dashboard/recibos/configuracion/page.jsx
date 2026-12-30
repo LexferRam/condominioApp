@@ -59,6 +59,7 @@ const TIPO_CONCEPTO_STYLES = {
 
 export default function ConfiguracionRecibosPage() {
   const [configs, setConfigs] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [tasaActual, setTasaActual] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -79,6 +80,7 @@ export default function ConfiguracionRecibosPage() {
       if (data.ok) {
         const lista = data.configuraciones || [];
         setConfigs(lista);
+        setCategorias(data.categoriasActivas || []);
         setTasaActual(data.tasaActual || null);
         setSelectedId((prev) => {
           if (prev && lista.some((c) => c._id === prev)) return prev;
@@ -565,6 +567,7 @@ export default function ConfiguracionRecibosPage() {
           onClose={() => setConceptoModalOpen(false)}
           configId={confSeleccionada._id}
           concepto={conceptoEditando}
+          categorias={categorias}
           nextPos={(confSeleccionada.conceptos?.length || 0) + 1}
           onSuccess={(_conc, isEdit) => {
             setToast({

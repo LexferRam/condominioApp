@@ -23,11 +23,13 @@ export default function ConceptoReciboModal({
   onClose,
   configId,
   concepto = null,
+  categorias = [],
   nextPos = 1,
   onSuccess,
 }) {
   const isEditing = Boolean(concepto?._id);
   const [form, setForm] = useState({
+    id_categoria: '',
     cod_concepto: '',
     nombre: '',
     descripcion: '',
@@ -42,6 +44,7 @@ export default function ConceptoReciboModal({
     if (!open) return;
     setError('');
     setForm({
+      id_categoria: concepto?.id_categoria?._id || concepto?.id_categoria || '',
       cod_concepto: concepto?.cod_concepto || '',
       nombre: concepto?.nombre || '',
       descripcion: concepto?.descripcion || '',
@@ -122,6 +125,20 @@ export default function ConceptoReciboModal({
               placeholder="Ej. Mantenimiento de áreas comunes"
             />
           </Box>
+
+          <TextField
+            select
+            label="Categoría (opcional)"
+            value={form.id_categoria}
+            onChange={handleChange('id_categoria')}
+          >
+            <MenuItem value="">Sin categoría</MenuItem>
+            {categorias.map((cat) => (
+              <MenuItem key={cat._id} value={cat._id}>
+                {cat.codigoCategoria} · {cat.nombre}
+              </MenuItem>
+            ))}
+          </TextField>
 
           <TextField
             label="Descripción"

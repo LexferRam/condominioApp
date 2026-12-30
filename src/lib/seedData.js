@@ -355,6 +355,19 @@ export async function ensureBaseData() {
           creado_por: 'SEED',
           actualizado_por: 'SEED',
         },
+        {
+          codigo: 'categorias_conceptos',
+          nombre: 'Categorías de conceptos',
+          ruta: '/dashboard/recibos/categorias',
+          icono: 'list_alt',
+          id_padre: grupoControl._id,
+          orden: 4,
+          coincidencia_ruta: 'EXACT',
+          roles: adminCondoRol,
+          estatus: 'ACTIVO',
+          creado_por: 'SEED',
+          actualizado_por: 'SEED',
+        },
       ]);
 
       const grupoReservas = await OpcionMenu.create({
@@ -584,6 +597,30 @@ export async function ensureBaseData() {
       await OpcionMenu.updateOne(
         { codigo: 'config_recibos' },
         { $set: { id_padre: grupoControlDoc._id, orden: 3, roles: adminControlRecibosRoles } }
+      );
+    }
+
+    const existeCategoriasConceptos = await OpcionMenu.exists({
+      codigo: 'categorias_conceptos',
+    });
+    if (!existeCategoriasConceptos) {
+      await OpcionMenu.create({
+        codigo: 'categorias_conceptos',
+        nombre: 'Categorías de conceptos',
+        ruta: '/dashboard/recibos/categorias',
+        icono: 'list_alt',
+        id_padre: grupoControlDoc._id,
+        orden: 4,
+        coincidencia_ruta: 'EXACT',
+        roles: adminCondoRol,
+        estatus: 'ACTIVO',
+        creado_por: 'SEED',
+        actualizado_por: 'SEED',
+      });
+    } else {
+      await OpcionMenu.updateOne(
+        { codigo: 'categorias_conceptos' },
+        { $set: { id_padre: grupoControlDoc._id, orden: 4, roles: adminCondoRol } }
       );
     }
 

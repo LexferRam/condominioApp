@@ -19,6 +19,12 @@ const ConceptosReciboSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    id_categoria: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CategoriaConcepto',
+      default: null,
+      index: true,
+    },
     cod_concepto: { type: String, required: true, uppercase: true, trim: true },
     nombre: { type: String, required: true, trim: true },
     descripcion: { type: String, trim: true, default: '' },

@@ -62,6 +62,9 @@ export async function PATCH(request, { params }) {
       }
       concepto.nombre = body.nombre.trim();
     }
+    if (body.id_categoria !== undefined) {
+      concepto.id_categoria = body.id_categoria || null;
+    }
     if (body.descripcion !== undefined) concepto.descripcion = body.descripcion?.trim() || '';
     if (body.monto_dolar !== undefined) {
       concepto.monto_dolar = Math.max(0, Number(body.monto_dolar) || 0);

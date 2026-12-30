@@ -58,6 +58,7 @@ export async function POST(request, { params }) {
 
     const concepto = await ConceptosRecibo.create({
       id_recibo_conf: id,
+      id_categoria: body.id_categoria || null,
       cod_concepto: codNorm,
       nombre: body.nombre.trim(),
       descripcion: body.descripcion?.trim() || '',

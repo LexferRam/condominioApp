@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import ConfRecibosCobros from '@/models/ConfRecibosCobros';
 import ConceptosRecibo from '@/models/ConceptosRecibo';
+import CategoriaConcepto from '@/models/CategoriaConcepto';
 import TasaCambioDia from '@/models/TasaCambioDia';
 import { getSessionUser } from '@/lib/auth';
 import { ensureBaseData } from '@/lib/seedData';
@@ -22,16 +23,18 @@ export async function GET() {
     const { condominio } = await ensureBaseData();
     const condominioId = session.id_condominio || condominio._id;
 
-    const [configs, tasas] = await Promise.all([
+    const [configs, tasas, categoriasActivas] = await Promise.all([
       ConfRecibosCobros.find({ id_condominio: condominioId })
         .sort({ fecha_valida_inicio: -1, createdAt: -1 })
         .lean(),
       TasaCambioDia.find().sort({ fecha: -1 }).limit(10).lean(),
+      CategoriaConcepto.find({ estatus: 'ACTIVO' }).sort({ codigoCategoria: 1, nombre: 1 }).lean(),
     ]);
 
     const configIds = configs.map((c) => c._id);
     const conceptos = configIds.length
       ? await ConceptosRecibo.find({ id_recibo_conf: { $in: configIds } })
+          .populate({ path: 'id_categoria', model: CategoriaConcepto, select: 'codigoCategoria nombre estatus' })
           .sort({ pos_recibo: 1, createdAt: 1 })
           .lean()
       : [];
@@ -45,6 +48,9 @@ export async function GET() {
         _id: conc._id.toString(),
         id_concepto: conc.id_concepto?.toString() || conc._id.toString(),
         id_recibo_conf: key,
+        id_categoria: conc.id_categoria
+          ? { ...conc.id_categoria, _id: conc.id_categoria._id.toString() }
+          : null,
       });
     }
 
@@ -72,6 +78,10 @@ export async function GET() {
       configuraciones: formattedConfigs,
       tasaActual: formattedTasas[0] || null,
       tasasRecientes: formattedTasas,
+      categoriasActivas: categoriasActivas.map((cat) => ({
+        ...cat,
+        _id: cat._id.toString(),
+      })),
     });
   } catch (error) {
     console.error('Error en GET /api/recibos-config:', error);
