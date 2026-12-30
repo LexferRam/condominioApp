@@ -9,7 +9,7 @@ import { ensureBaseData } from '@/lib/seedData';
 
 const ADMIN_ROLES = ['ADMINISTRADOR', 'ADMINISTRADOR_DE_CONDOMINIO'];
 
-export async function GET() {
+export async function GET(request) {
   try {
     const session = await getSessionUser();
     if (!session) {
@@ -19,12 +19,25 @@ export async function GET() {
     await connectDB();
     await ensureBaseData();
 
+    const { searchParams } = new URL(request.url);
+    const soloVigentes = searchParams.get('vigentes') === 'true';
+
+    const query = {};
+    if (soloVigentes) {
+      const inicioHoy = new Date();
+      inicioHoy.setUTCHours(0, 0, 0, 0);
+      const finHoy = new Date();
+      finHoy.setUTCHours(23, 59, 59, 999);
+      query.fecha_inicio_anuncio = { $lte: finHoy };
+      query.fecha_fin_anuncio = { $gte: inicioHoy };
+    }
+
     const [anuncios, tiposAnuncio, estatusEventos] = await Promise.all([
-      Anuncio.find()
+      Anuncio.find(query)
         .populate({ path: 'id_tipo', model: TipoAnuncio, select: 'nombre estatus' })
         .populate({ path: 'estatus_evento', model: EstatusEvento, select: 'nombre estatus' })
         .populate({ path: 'id_usuario', model: Usuario, select: 'nombres apellidos email' })
-        .sort({ createdAt: -1 })
+        .sort({ fecha_evento: 1, fecha_inicio_anuncio: -1, createdAt: -1 })
         .lean(),
       TipoAnuncio.find({ estatus: 'ACTIVO' }).sort({ nombre: 1 }).lean(),
       EstatusEvento.find({ estatus: 'ACTIVO' }).sort({ nombre: 1 }).lean(),
